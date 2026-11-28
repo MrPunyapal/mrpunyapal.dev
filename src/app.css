@@ -153,7 +153,7 @@ site-header {
 }
 
 .dark .glass {
-    background: rgba(15, 23, 42, 0.6);
+    background: rgba(18, 18, 18, 0.72);
     backdrop-filter: blur(10px);
     border: 1px solid rgba(255, 255, 255, 0.1);
 }
@@ -407,6 +407,7 @@ site-header {
     a[title="Download Resume"]::before,
     a[href*="github.com/sponsors/"].border.rounded::before,
     a[href*="subject=Sponsorship"].border::before,
+    .service-cta-btn::before,
     a[href="mailto:mrpunyapal@gmail.com"].px-5.py-2::before,
     .flex-wrap > a.w-10.h-10.rounded::before,
     .blog-card span.rounded.border::after,
@@ -792,8 +793,8 @@ body:has(#filter-drawer-panel:not(.hidden)) .viewport-rails {
 
 /* Stack Inventory Interactive Brand System */
 .stack-item {
-    background-color: rgba(248, 250, 252, 0.6);
-    border: 1px solid #e2e8f0;
+    background-color: #fafafa;
+    border: 1px solid #d4d4d8;
     border-radius: 0.25rem;
     transition: border-color 0.2s ease, background-color 0.2s ease, color 0.2s ease;
     cursor: default;
@@ -833,8 +834,8 @@ body:has(#filter-drawer-panel:not(.hidden)) .viewport-rails {
 }
 
 .dark .stack-item {
-    background-color: rgba(22, 23, 29, 0.6) !important;
-    border-color: rgba(255, 255, 255, 0.08) !important;
+    background-color: #121212 !important;
+    border-color: #262626 !important;
 }
 
 /* Light Mode Stack Brand Hovers (Clean, Normal Hover) */
@@ -2095,14 +2096,15 @@ a[title="Download Resume"]::before {
 .category-filter-btn:focus-visible::before,
 .subcategory-filter-btn:hover::before,
 .subcategory-filter-btn:focus-visible::before {
-    opacity: 0.85;
+    opacity: 0.9;
+    animation-duration: 2.2s;
 }
 
 .category-filter-btn.active-filter,
 .subcategory-filter-btn.active-subcat {
     color: #09090b !important;
-    background-color: rgba(245, 48, 3, 0.06) !important;
-    border-color: rgba(245, 48, 3, 0.35) !important;
+    background-color: #fafafa !important;
+    border-color: rgba(245, 48, 3, 0.42) !important;
     font-weight: 600;
     box-shadow: none !important;
 }
@@ -2110,19 +2112,19 @@ a[title="Download Resume"]::before {
 .dark .category-filter-btn.active-filter,
 .dark .subcategory-filter-btn.active-subcat {
     color: #ffffff !important;
-    background-color: rgba(255, 45, 32, 0.09) !important;
-    border-color: rgba(255, 45, 32, 0.38) !important;
+    background-color: #121212 !important;
+    border-color: rgba(255, 45, 32, 0.45) !important;
 }
 
 .category-filter-btn.active-filter > span:nth-child(2),
 .subcategory-filter-btn.active-subcat > span:nth-child(2) {
-    background-color: rgba(245, 48, 3, 0.12) !important;
+    background-color: rgba(245, 48, 3, 0.1) !important;
     color: #b91c1c !important;
 }
 
 .dark .category-filter-btn.active-filter > span:nth-child(2),
 .dark .subcategory-filter-btn.active-subcat > span:nth-child(2) {
-    background-color: rgba(255, 45, 32, 0.18) !important;
+    background-color: rgba(255, 45, 32, 0.14) !important;
     color: #fca5a5 !important;
 }
 
@@ -2151,6 +2153,32 @@ a[title="Download Resume"]::before {
     );
 }
 
+#random-blog-btn:hover,
+#random-blog-btn:focus-visible,
+#random-tip-btn:hover,
+#random-tip-btn:focus-visible,
+#toggle-filter-btn:hover,
+#toggle-filter-btn:focus-visible,
+#load-more-btn:hover,
+#load-more-btn:focus-visible,
+a[title="Download Resume"]:hover,
+a[title="Download Resume"]:focus-visible {
+    background-color: #fafafa !important;
+}
+
+.dark #random-blog-btn:hover,
+.dark #random-blog-btn:focus-visible,
+.dark #random-tip-btn:hover,
+.dark #random-tip-btn:focus-visible,
+.dark #toggle-filter-btn:hover,
+.dark #toggle-filter-btn:focus-visible,
+.dark #load-more-btn:hover,
+.dark #load-more-btn:focus-visible,
+.dark a[title="Download Resume"]:hover,
+.dark a[title="Download Resume"]:focus-visible {
+    background-color: #121212 !important;
+}
+
 #random-blog-btn:hover::before,
 #random-blog-btn:focus-visible::before,
 #random-tip-btn:hover::before,
@@ -2165,6 +2193,7 @@ a[href$="/feed.xml"]:focus-visible::before,
 a[title="Download Resume"]:hover::before,
 a[title="Download Resume"]:focus-visible::before {
     opacity: 1;
+    animation-duration: 2.2s;
 }
 
 @keyframes btn-border-orbit {
@@ -2302,14 +2331,14 @@ section .flex-wrap > span.rounded.border:hover::after {
 
 .flex-wrap > a.w-10.h-10.rounded:hover,
 .flex-wrap > a.w-10.h-10.rounded:focus-visible {
-    background-color: #f4f4f5 !important;
+    background-color: transparent !important;
     border-color: #d4d4d8 !important;
     color: var(--social-trace, #18181b) !important;
 }
 
 .dark .flex-wrap > a.w-10.h-10.rounded:hover,
 .dark .flex-wrap > a.w-10.h-10.rounded:focus-visible {
-    background-color: #171717 !important;
+    background-color: transparent !important;
     border-color: #3f3f46 !important;
     color: var(--social-trace, #ffffff) !important;
 }
@@ -2317,6 +2346,7 @@ section .flex-wrap > span.rounded.border:hover::after {
 .flex-wrap > a.w-10.h-10.rounded:hover::before,
 .flex-wrap > a.w-10.h-10.rounded:focus-visible::before {
     opacity: 1;
+    animation-duration: 2.2s;
 }
 
 .flex-wrap > a.w-10.h-10.rounded:nth-child(even)::before {
@@ -2396,6 +2426,7 @@ section .flex-wrap > span.rounded.border:hover::after {
     a[title="Download Resume"]::before,
     a[href*="github.com/sponsors/"].border.rounded::before,
     a[href*="subject=Sponsorship"].border::before,
+    .service-cta-btn::before,
     a[href="mailto:mrpunyapal@gmail.com"].px-5.py-2::before,
     .category-filter-btn::before,
     .subcategory-filter-btn::before,
@@ -2429,15 +2460,17 @@ section .flex-wrap > span.rounded.border:hover::after {
     }
 }
 
-/* Primary Action CTA 1px Perimeter Orbit Lines (Sponsor, Inquire, Speak) */
+/* Primary Action CTA 1px Perimeter Orbit Lines (Sponsor, Inquire, Services CTAs, Speak) */
 a[href*="github.com/sponsors/"].border.rounded,
 a[href*="subject=Sponsorship"].border,
+.service-cta-btn,
 a[href="mailto:mrpunyapal@gmail.com"].px-5.py-2 {
     position: relative;
 }
 
 a[href*="github.com/sponsors/"].border.rounded::before,
 a[href*="subject=Sponsorship"].border::before,
+.service-cta-btn::before,
 a[href="mailto:mrpunyapal@gmail.com"].px-5.py-2::before {
     content: "";
     position: absolute;
@@ -2477,36 +2510,42 @@ a[href*="github.com/sponsors/"].border.rounded::before {
 
 a[href*="github.com/sponsors/"].border.rounded:hover,
 a[href*="github.com/sponsors/"].border.rounded:focus-visible {
-    background-color: rgba(236, 72, 153, 0.08) !important;
+    background-color: transparent !important;
     border-color: #f9a8d4 !important;
     color: #be185d !important;
 }
 
 .dark a[href*="github.com/sponsors/"].border.rounded:hover,
 .dark a[href*="github.com/sponsors/"].border.rounded:focus-visible {
-    background-color: rgba(236, 72, 153, 0.14) !important;
+    background-color: transparent !important;
     border-color: #831843 !important;
     color: #f9a8d4 !important;
 }
 
-a[href*="subject=Sponsorship"].border {
+a[href*="subject=Sponsorship"].border,
+.service-cta-btn {
     --cta-trace: #dc2626;
 }
 
-.dark a[href*="subject=Sponsorship"].border {
+.dark a[href*="subject=Sponsorship"].border,
+.dark .service-cta-btn {
     --cta-trace: #ff5544;
 }
 
 a[href*="subject=Sponsorship"].border:hover,
-a[href*="subject=Sponsorship"].border:focus-visible {
-    background-color: rgba(245, 48, 3, 0.08) !important;
+a[href*="subject=Sponsorship"].border:focus-visible,
+.service-cta-btn:hover,
+.service-cta-btn:focus-visible {
+    background-color: transparent !important;
     border-color: #fca5a5 !important;
     color: #dc2626 !important;
 }
 
 .dark a[href*="subject=Sponsorship"].border:hover,
-.dark a[href*="subject=Sponsorship"].border:focus-visible {
-    background-color: rgba(255, 45, 32, 0.14) !important;
+.dark a[href*="subject=Sponsorship"].border:focus-visible,
+.dark .service-cta-btn:hover,
+.dark .service-cta-btn:focus-visible {
+    background-color: transparent !important;
     border-color: #7f1d1d !important;
     color: #f87171 !important;
 }
@@ -2519,13 +2558,26 @@ a[href="mailto:mrpunyapal@gmail.com"].px-5.py-2 {
     --cta-trace: #ff5544;
 }
 
+a[href="mailto:mrpunyapal@gmail.com"].px-5.py-2:hover,
+a[href="mailto:mrpunyapal@gmail.com"].px-5.py-2:focus-visible {
+    background-color: #fafafa !important;
+}
+
+.dark a[href="mailto:mrpunyapal@gmail.com"].px-5.py-2:hover,
+.dark a[href="mailto:mrpunyapal@gmail.com"].px-5.py-2:focus-visible {
+    background-color: #121212 !important;
+}
+
 a[href*="github.com/sponsors/"].border.rounded:hover::before,
 a[href*="github.com/sponsors/"].border.rounded:focus-visible::before,
 a[href*="subject=Sponsorship"].border:hover::before,
 a[href*="subject=Sponsorship"].border:focus-visible::before,
+.service-cta-btn:hover::before,
+.service-cta-btn:focus-visible::before,
 a[href="mailto:mrpunyapal@gmail.com"].px-5.py-2:hover::before,
 a[href="mailto:mrpunyapal@gmail.com"].px-5.py-2:focus-visible::before {
     opacity: 1;
+    animation-duration: 2.2s;
 }
 
 /* Moving 1px Underline Spark on Inline Paragraph Links */
@@ -2598,6 +2650,73 @@ p > a.underline:focus-visible {
 @keyframes link-underline-pulse {
     from { background-position: 100% 100%, 0 100%; }
     to { background-position: 0% 100%, 0 100%; }
+}
+
+/* Hover-only 1px Underline Glint for Footer Method CTAs & Detail Navigation Links */
+div.text-center > p.font-mono > a,
+a[href="/blog"].uppercase,
+a[href="/tips"].uppercase,
+a[href="/blog"].text-xs.font-mono,
+a[href="/tips"].text-xs.font-mono,
+a[href*="github.com/MrPunyapal"].text-xs.font-mono {
+    padding-bottom: 2px;
+    background-image: linear-gradient(90deg, transparent 0%, transparent 32%, #f53003 50%, transparent 68%, transparent 100%);
+    background-size: 260% 1px;
+    background-position: 100% 100%;
+    background-repeat: no-repeat;
+}
+
+.dark div.text-center > p.font-mono > a,
+.dark a[href="/blog"].uppercase,
+.dark a[href="/tips"].uppercase,
+.dark a[href="/blog"].text-xs.font-mono,
+.dark a[href="/tips"].text-xs.font-mono,
+.dark a[href*="github.com/MrPunyapal"].text-xs.font-mono {
+    background-image: linear-gradient(90deg, transparent 0%, transparent 32%, #ff5544 50%, transparent 68%, transparent 100%);
+}
+
+div.text-center > p.font-mono > a:hover,
+div.text-center > p.font-mono > a:focus-visible,
+a[href="/blog"].uppercase:hover,
+a[href="/blog"].uppercase:focus-visible,
+a[href="/tips"].uppercase:hover,
+a[href="/tips"].uppercase:focus-visible,
+a[href="/blog"].text-xs.font-mono:hover,
+a[href="/blog"].text-xs.font-mono:focus-visible,
+a[href="/tips"].text-xs.font-mono:hover,
+a[href="/tips"].text-xs.font-mono:focus-visible,
+a[href*="github.com/MrPunyapal"].text-xs.font-mono:hover,
+a[href*="github.com/MrPunyapal"].text-xs.font-mono:focus-visible {
+    text-decoration: none;
+    animation: link-underline-pulse 1.25s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    div.text-center > p.font-mono > a,
+    a[href="/blog"].uppercase,
+    a[href="/tips"].uppercase,
+    a[href="/blog"].text-xs.font-mono,
+    a[href="/tips"].text-xs.font-mono,
+    a[href*="github.com/MrPunyapal"].text-xs.font-mono {
+        animation: none !important;
+        background-image: none !important;
+    }
+}
+
+@media print {
+    div.text-center > p.font-mono > a,
+    a[href="/blog"].uppercase,
+    a[href="/tips"].uppercase,
+    a[href="/blog"].text-xs.font-mono,
+    a[href="/tips"].text-xs.font-mono,
+    a[href*="github.com/MrPunyapal"].text-xs.font-mono,
+    .service-cta-btn::before {
+        animation: none !important;
+        background-image: none !important;
+    }
+    .service-cta-btn::before {
+        display: none !important;
+    }
 }
 
 /* Segmented Category Filter Controls for Projects Ledger */
@@ -2702,26 +2821,27 @@ p > a.underline:focus-visible {
 .filter-btn:hover,
 .filter-btn:focus-visible {
     color: #18181b;
-    background-color: #f4f4f5;
+    background-color: #fafafa;
     border-color: #a1a1aa;
 }
 
 .filter-btn:hover::before,
 .filter-btn:focus-visible::before {
-    opacity: 0.8;
+    opacity: 0.92;
+    animation-duration: 2.2s;
 }
 
 .dark .filter-btn:hover,
 .dark .filter-btn:focus-visible {
     color: #f4f4f5;
-    background-color: #1c1c1c;
+    background-color: #121212;
     border-color: #3f3f46;
 }
 
 .filter-btn[aria-pressed="true"] {
     color: #09090b;
-    background-color: rgba(245, 48, 3, 0.06);
-    border-color: rgba(245, 48, 3, 0.35);
+    background-color: #fafafa;
+    border-color: rgba(245, 48, 3, 0.42);
     font-weight: 600;
 }
 
@@ -2730,18 +2850,18 @@ p > a.underline:focus-visible {
 }
 
 .filter-btn[aria-pressed="true"] .filter-count {
-    background-color: rgba(245, 48, 3, 0.12);
+    background-color: rgba(245, 48, 3, 0.1);
     color: #b91c1c;
 }
 
 .dark .filter-btn[aria-pressed="true"] {
     color: #ffffff;
-    background-color: rgba(255, 45, 32, 0.09);
-    border-color: rgba(255, 45, 32, 0.38);
+    background-color: #121212;
+    border-color: rgba(255, 45, 32, 0.45);
 }
 
 .dark .filter-btn[aria-pressed="true"] .filter-count {
-    background-color: rgba(255, 45, 32, 0.18);
+    background-color: rgba(255, 45, 32, 0.14);
     color: #fca5a5;
 }
 
@@ -2829,7 +2949,8 @@ a[href^="https://twitter.com/intent/tweet"]:hover::before,
 a[href^="https://twitter.com/intent/tweet"]:focus-visible::before,
 a[href^="https://x.com/intent/tweet"]:hover::before,
 a[href^="https://x.com/intent/tweet"]:focus-visible::before {
-    opacity: 0.92;
+    opacity: 0.95;
+    animation-duration: 2.2s;
 }
 
 a[href^="/blog?q="],
@@ -2869,36 +2990,50 @@ a[href^="/tips?q="]:focus-visible::after {
 #reset-filters-btn {
     position: relative;
     color: #991b1b;
-    background-color: rgba(245, 48, 3, 0.08);
-    border-color: rgba(245, 48, 3, 0.35);
+    background-color: #fafafa;
+    border-color: rgba(245, 48, 3, 0.42);
 }
 
 .dark #drawer-apply-btn,
 .dark #reset-filters-btn {
     color: #ffffff;
-    background-color: rgba(255, 45, 32, 0.10);
-    border-color: rgba(255, 45, 32, 0.38);
+    background-color: #121212;
+    border-color: rgba(255, 45, 32, 0.45);
 }
 
 #drawer-apply-btn:hover,
 #drawer-apply-btn:focus-visible,
 #reset-filters-btn:hover,
 #reset-filters-btn:focus-visible {
-    background-color: rgba(245, 48, 3, 0.13);
-    border-color: rgba(245, 48, 3, 0.55);
+    background-color: #fafafa;
+    border-color: rgba(245, 48, 3, 0.58);
 }
 
 .dark #drawer-apply-btn:hover,
 .dark #drawer-apply-btn:focus-visible,
 .dark #reset-filters-btn:hover,
 .dark #reset-filters-btn:focus-visible {
-    background-color: rgba(255, 45, 32, 0.16);
-    border-color: rgba(255, 45, 32, 0.58);
+    background-color: #121212;
+    border-color: rgba(255, 45, 32, 0.62);
 }
 
 #drawer-reset-btn,
 #close-filter-drawer-btn {
     position: relative;
+}
+
+#drawer-reset-btn:hover,
+#drawer-reset-btn:focus-visible,
+#close-filter-drawer-btn:hover,
+#close-filter-drawer-btn:focus-visible {
+    background-color: #fafafa !important;
+}
+
+.dark #drawer-reset-btn:hover,
+.dark #drawer-reset-btn:focus-visible,
+.dark #close-filter-drawer-btn:hover,
+.dark #close-filter-drawer-btn:focus-visible {
+    background-color: #121212 !important;
 }
 
 #drawer-apply-btn::before,
@@ -2955,7 +3090,8 @@ a[href^="/tips?q="]:focus-visible::after {
 #drawer-reset-btn:focus-visible::before,
 #close-filter-drawer-btn:hover::before,
 #close-filter-drawer-btn:focus-visible::before {
-    opacity: 0.95;
+    opacity: 1;
+    animation-duration: 2.2s;
 }
 
 /* Talks Card Actions & Metadata Chips Consistency */
@@ -3009,22 +3145,33 @@ a[href^="/tips?q="]:focus-visible::after {
     transition: opacity 200ms ease;
 }
 
+.talk-action-pill:hover,
+.talk-action-pill:focus-visible {
+    background-color: #fafafa !important;
+}
+
+.dark .talk-action-pill:hover,
+.dark .talk-action-pill:focus-visible {
+    background-color: #121212 !important;
+}
+
 .talk-action-pill:hover::before,
 .talk-action-pill:focus-visible::before,
 .talk-icon-btn:hover::before,
 .talk-icon-btn:focus-visible::before {
-    opacity: 0.9;
+    opacity: 0.95;
+    animation-duration: 2.2s;
 }
 
 .talk-icon-btn:hover,
 .talk-icon-btn:focus-visible {
-    background-color: #f4f4f5 !important;
+    background-color: #fafafa !important;
     border-color: #d4d4d8 !important;
 }
 
 .dark .talk-icon-btn:hover,
 .dark .talk-icon-btn:focus-visible {
-    background-color: #171717 !important;
+    background-color: #121212 !important;
     border-color: #3f3f46 !important;
 }
 

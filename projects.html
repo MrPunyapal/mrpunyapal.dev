@@ -1262,20 +1262,42 @@
 
             let filterRaf = 0;
 
+            function applyFilter(filter, syncUrl) {
+                const targetBtn = Array.from(filterBtns).find(function(b) {
+                    return b.getAttribute('data-filter') === filter;
+                }) || filterBtns[0];
+                const resolvedFilter = targetBtn.getAttribute('data-filter');
+
+                if (filterRaf) cancelAnimationFrame(filterRaf);
+                filterRaf = requestAnimationFrame(function() {
+                    filterRaf = 0;
+                    filterBtns.forEach(function(b) {
+                        b.setAttribute('aria-pressed', b === targetBtn ? 'true' : 'false');
+                    });
+                    projectCards.forEach(function(card) {
+                        const match = resolvedFilter === 'all' || card.getAttribute('data-category') === resolvedFilter;
+                        card.classList.toggle('hidden', !match);
+                    });
+                    if (syncUrl && window.history && typeof window.history.replaceState === 'function') {
+                        const url = new URL(window.location.href);
+                        if (resolvedFilter === 'all') {
+                            url.searchParams.delete('category');
+                        } else {
+                            url.searchParams.set('category', resolvedFilter);
+                        }
+                        window.history.replaceState(null, '', url.toString());
+                    }
+                });
+            }
+
+            const initialCategory = new URLSearchParams(window.location.search).get('category');
+            if (initialCategory) {
+                applyFilter(initialCategory, false);
+            }
+
             filterBtns.forEach(function(btn) {
                 btn.addEventListener('click', function() {
-                    const filter = btn.getAttribute('data-filter');
-                    if (filterRaf) cancelAnimationFrame(filterRaf);
-                    filterRaf = requestAnimationFrame(function() {
-                        filterRaf = 0;
-                        filterBtns.forEach(function(b) {
-                            b.setAttribute('aria-pressed', b === btn ? 'true' : 'false');
-                        });
-                        projectCards.forEach(function(card) {
-                            const match = filter === 'all' || card.getAttribute('data-category') === filter;
-                            card.classList.toggle('hidden', !match);
-                        });
-                    });
+                    applyFilter(btn.getAttribute('data-filter'), true);
                 });
             });
         })();
