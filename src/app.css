@@ -364,7 +364,7 @@ site-header {
 .grid > .group.relative.border-r.border-b:focus-within > div.bottom-0.right-0.z-10 {
     z-index: 26;
     color: #ec3b24 !important;
-    transform: translate(50%, 50%) scale(1.12);
+    transform: scale(1.12);
 }
 
 .dark .grid > .group.relative.border-r.border-b:hover > div.bottom-0.right-0.z-10,
@@ -387,7 +387,7 @@ site-header {
     }
     .grid > .group.relative.border-r.border-b:hover > div.bottom-0.right-0.z-10,
     .grid > .group.relative.border-r.border-b:focus-within > div.bottom-0.right-0.z-10 {
-        transform: translate(50%, 50%);
+        transform: none;
     }
 }
 
@@ -1436,58 +1436,134 @@ h1[style*="view-transition-name: profile-name"] {
 
 header:hover > .tech-marker,
 section:hover > .tech-marker,
-div.border-b.relative:hover > .tech-marker,
+div.border-b.relative:not(:has(> div.relative[class*="border-r"])):hover > .tech-marker,
+div.border-b.relative:hover + div.relative > div.relative[class*="border-r"] > .tech-marker[class*="-top-"],
 div.relative[class*="border-r"]:hover > .tech-marker,
 div.relative[class*="border-r"]:has(+ div:hover) > .tech-marker,
-site-header:has(+ :is(section, div):hover) header > .tech-marker,
-header:has(+ :is(section, div):hover) > .tech-marker,
-:is(section, div.border-b.relative):has(+ :is(section, div.relative):hover) > .tech-marker,
+site-header:has(+ :is(section, div:not(:has(> div.relative[class*="border-r"]))):hover) header > .tech-marker,
+header:has(+ :is(section, div:not(:has(> div.relative[class*="border-r"]))):hover) > .tech-marker,
+:is(section, div.border-b.relative):has(+ :is(section, div.relative:not(:has(> div.relative[class*="border-r"]))):hover) > .tech-marker,
 :is(.max-w-5xl, .max-w-6xl):has(> :is(site-header, header):hover) > .tech-marker[class*="-top-"],
-:is(.max-w-5xl, .max-w-6xl):has(> :is(section, div.relative):last-child:hover) > .tech-marker[class*="-bottom-"],
+:is(.max-w-5xl, .max-w-6xl):has(> :is(section, div.relative:not(:has(> div.relative[class*="border-r"]))):last-child:hover) > .tech-marker[class*="-bottom-"],
 section:focus-within > .tech-marker,
-div.border-b.relative:focus-within > .tech-marker,
-site-header:has(+ :is(section, div):focus-within) header > .tech-marker,
-header:has(+ :is(section, div):focus-within) > .tech-marker,
-:is(section, div.border-b.relative):has(+ :is(section, div.relative):focus-within) > .tech-marker {
+div.border-b.relative:not(:has(> div.relative[class*="border-r"])):focus-within > .tech-marker,
+div.border-b.relative:focus-within + div.relative > div.relative[class*="border-r"] > .tech-marker[class*="-top-"],
+div.relative[class*="border-r"]:focus-within > .tech-marker,
+div.relative[class*="border-r"]:has(+ div:focus-within) > .tech-marker,
+site-header:has(+ :is(section, div:not(:has(> div.relative[class*="border-r"]))):focus-within) header > .tech-marker,
+header:has(+ :is(section, div:not(:has(> div.relative[class*="border-r"]))):focus-within) > .tech-marker,
+:is(section, div.border-b.relative):has(+ :is(section, div.relative:not(:has(> div.relative[class*="border-r"]))):focus-within) > .tech-marker {
     border-color: rgba(245, 48, 3, 0.65);
     transform: scale(1.14);
 }
 
 .dark header:hover > .tech-marker,
 .dark section:hover > .tech-marker,
-.dark div.border-b.relative:hover > .tech-marker,
+.dark div.border-b.relative:not(:has(> div.relative[class*="border-r"])):hover > .tech-marker,
+.dark div.border-b.relative:hover + div.relative > div.relative[class*="border-r"] > .tech-marker[class*="-top-"],
 .dark div.relative[class*="border-r"]:hover > .tech-marker,
 .dark div.relative[class*="border-r"]:has(+ div:hover) > .tech-marker,
-.dark site-header:has(+ :is(section, div):hover) header > .tech-marker,
-.dark header:has(+ :is(section, div):hover) > .tech-marker,
-.dark :is(section, div.border-b.relative):has(+ :is(section, div.relative):hover) > .tech-marker,
+.dark site-header:has(+ :is(section, div:not(:has(> div.relative[class*="border-r"]))):hover) header > .tech-marker,
+.dark header:has(+ :is(section, div:not(:has(> div.relative[class*="border-r"]))):hover) > .tech-marker,
+.dark :is(section, div.border-b.relative):has(+ :is(section, div.relative:not(:has(> div.relative[class*="border-r"]))):hover) > .tech-marker,
 .dark :is(.max-w-5xl, .max-w-6xl):has(> :is(site-header, header):hover) > .tech-marker[class*="-top-"],
-.dark :is(.max-w-5xl, .max-w-6xl):has(> :is(section, div.relative):last-child:hover) > .tech-marker[class*="-bottom-"],
+.dark :is(.max-w-5xl, .max-w-6xl):has(> :is(section, div.relative:not(:has(> div.relative[class*="border-r"]))):last-child:hover) > .tech-marker[class*="-bottom-"],
 .dark section:focus-within > .tech-marker,
-.dark div.border-b.relative:focus-within > .tech-marker,
-.dark site-header:has(+ :is(section, div):focus-within) header > .tech-marker,
-.dark header:has(+ :is(section, div):focus-within) > .tech-marker,
-.dark :is(section, div.border-b.relative):has(+ :is(section, div.relative):focus-within) > .tech-marker {
+.dark div.border-b.relative:not(:has(> div.relative[class*="border-r"])):focus-within > .tech-marker,
+.dark div.border-b.relative:focus-within + div.relative > div.relative[class*="border-r"] > .tech-marker[class*="-top-"],
+.dark div.relative[class*="border-r"]:focus-within > .tech-marker,
+.dark div.relative[class*="border-r"]:has(+ div:focus-within) > .tech-marker,
+.dark site-header:has(+ :is(section, div:not(:has(> div.relative[class*="border-r"]))):focus-within) header > .tech-marker,
+.dark header:has(+ :is(section, div:not(:has(> div.relative[class*="border-r"]))):focus-within) > .tech-marker,
+.dark :is(section, div.border-b.relative):has(+ :is(section, div.relative:not(:has(> div.relative[class*="border-r"]))):focus-within) > .tech-marker {
     border-color: rgba(255, 45, 32, 0.72);
 }
 
 header:hover > .tech-marker::after,
 section:hover > .tech-marker::after,
-div.border-b.relative:hover > .tech-marker::after,
+div.border-b.relative:not(:has(> div.relative[class*="border-r"])):hover > .tech-marker::after,
+div.border-b.relative:hover + div.relative > div.relative[class*="border-r"] > .tech-marker[class*="-top-"]::after,
 div.relative[class*="border-r"]:hover > .tech-marker::after,
 div.relative[class*="border-r"]:has(+ div:hover) > .tech-marker::after,
-site-header:has(+ :is(section, div):hover) header > .tech-marker::after,
-header:has(+ :is(section, div):hover) > .tech-marker::after,
-:is(section, div.border-b.relative):has(+ :is(section, div.relative):hover) > .tech-marker::after,
+site-header:has(+ :is(section, div:not(:has(> div.relative[class*="border-r"]))):hover) header > .tech-marker::after,
+header:has(+ :is(section, div:not(:has(> div.relative[class*="border-r"]))):hover) > .tech-marker::after,
+:is(section, div.border-b.relative):has(+ :is(section, div.relative:not(:has(> div.relative[class*="border-r"]))):hover) > .tech-marker::after,
 :is(.max-w-5xl, .max-w-6xl):has(> :is(site-header, header):hover) > .tech-marker[class*="-top-"]::after,
-:is(.max-w-5xl, .max-w-6xl):has(> :is(section, div.relative):last-child:hover) > .tech-marker[class*="-bottom-"]::after,
+:is(.max-w-5xl, .max-w-6xl):has(> :is(section, div.relative:not(:has(> div.relative[class*="border-r"]))):last-child:hover) > .tech-marker[class*="-bottom-"]::after,
 section:focus-within > .tech-marker::after,
-div.border-b.relative:focus-within > .tech-marker::after,
-site-header:has(+ :is(section, div):focus-within) header > .tech-marker::after,
-header:has(+ :is(section, div):focus-within) > .tech-marker::after,
-:is(section, div.border-b.relative):has(+ :is(section, div.relative):focus-within) > .tech-marker::after {
+div.border-b.relative:not(:has(> div.relative[class*="border-r"])):focus-within > .tech-marker::after,
+div.border-b.relative:focus-within + div.relative > div.relative[class*="border-r"] > .tech-marker[class*="-top-"]::after,
+div.relative[class*="border-r"]:focus-within > .tech-marker::after,
+div.relative[class*="border-r"]:has(+ div:focus-within) > .tech-marker::after,
+site-header:has(+ :is(section, div:not(:has(> div.relative[class*="border-r"]))):focus-within) header > .tech-marker::after,
+header:has(+ :is(section, div:not(:has(> div.relative[class*="border-r"]))):focus-within) > .tech-marker::after,
+:is(section, div.border-b.relative):has(+ :is(section, div.relative:not(:has(> div.relative[class*="border-r"]))):focus-within) > .tech-marker::after {
     opacity: 1;
     transform: scale(1.15);
+}
+
+/* Split 2-column rows (desktop): highlight strictly the hovered box's 4 corners */
+@media (min-width: 768px) {
+    site-header:has(+ div.grid > div.relative[class*="border-r"]:is(:hover, :focus-within)) header > .tech-marker[class*="-left-"],
+    div.border-b.relative:has(+ div.grid > div.relative[class*="border-r"]:is(:hover, :focus-within)) > .tech-marker[class*="-left-"],
+    div.grid.border-b.relative:has(> div.relative[class*="border-r"]:is(:hover, :focus-within)) > .tech-marker[class*="-left-"],
+    :is(.max-w-5xl, .max-w-6xl):has(> div.grid:last-child > div.relative[class*="border-r"]:is(:hover, :focus-within)) > .tech-marker[class*="-bottom-"][class*="-left-"],
+    site-header:has(+ div.grid > div.relative[class*="border-r"] + div:is(:hover, :focus-within)) header > .tech-marker[class*="-right-"],
+    div.border-b.relative:has(+ div.grid > div.relative[class*="border-r"] + div:is(:hover, :focus-within)) > .tech-marker[class*="-right-"],
+    div.grid.border-b.relative:has(> div.relative[class*="border-r"] + div:is(:hover, :focus-within)) > .tech-marker[class*="-right-"],
+    :is(.max-w-5xl, .max-w-6xl):has(> div.grid:last-child > div.relative[class*="border-r"] + div:is(:hover, :focus-within)) > .tech-marker[class*="-bottom-"][class*="-right-"] {
+        border-color: rgba(245, 48, 3, 0.65);
+        transform: scale(1.14);
+    }
+
+    .dark site-header:has(+ div.grid > div.relative[class*="border-r"]:is(:hover, :focus-within)) header > .tech-marker[class*="-left-"],
+    .dark div.border-b.relative:has(+ div.grid > div.relative[class*="border-r"]:is(:hover, :focus-within)) > .tech-marker[class*="-left-"],
+    .dark div.grid.border-b.relative:has(> div.relative[class*="border-r"]:is(:hover, :focus-within)) > .tech-marker[class*="-left-"],
+    .dark :is(.max-w-5xl, .max-w-6xl):has(> div.grid:last-child > div.relative[class*="border-r"]:is(:hover, :focus-within)) > .tech-marker[class*="-bottom-"][class*="-left-"],
+    .dark site-header:has(+ div.grid > div.relative[class*="border-r"] + div:is(:hover, :focus-within)) header > .tech-marker[class*="-right-"],
+    .dark div.border-b.relative:has(+ div.grid > div.relative[class*="border-r"] + div:is(:hover, :focus-within)) > .tech-marker[class*="-right-"],
+    .dark div.grid.border-b.relative:has(> div.relative[class*="border-r"] + div:is(:hover, :focus-within)) > .tech-marker[class*="-right-"],
+    .dark :is(.max-w-5xl, .max-w-6xl):has(> div.grid:last-child > div.relative[class*="border-r"] + div:is(:hover, :focus-within)) > .tech-marker[class*="-bottom-"][class*="-right-"] {
+        border-color: rgba(255, 45, 32, 0.72);
+    }
+
+    site-header:has(+ div.grid > div.relative[class*="border-r"]:is(:hover, :focus-within)) header > .tech-marker[class*="-left-"]::after,
+    div.border-b.relative:has(+ div.grid > div.relative[class*="border-r"]:is(:hover, :focus-within)) > .tech-marker[class*="-left-"]::after,
+    div.grid.border-b.relative:has(> div.relative[class*="border-r"]:is(:hover, :focus-within)) > .tech-marker[class*="-left-"]::after,
+    :is(.max-w-5xl, .max-w-6xl):has(> div.grid:last-child > div.relative[class*="border-r"]:is(:hover, :focus-within)) > .tech-marker[class*="-bottom-"][class*="-left-"]::after,
+    site-header:has(+ div.grid > div.relative[class*="border-r"] + div:is(:hover, :focus-within)) header > .tech-marker[class*="-right-"]::after,
+    div.border-b.relative:has(+ div.grid > div.relative[class*="border-r"] + div:is(:hover, :focus-within)) > .tech-marker[class*="-right-"]::after,
+    div.grid.border-b.relative:has(> div.relative[class*="border-r"] + div:is(:hover, :focus-within)) > .tech-marker[class*="-right-"]::after,
+    :is(.max-w-5xl, .max-w-6xl):has(> div.grid:last-child > div.relative[class*="border-r"] + div:is(:hover, :focus-within)) > .tech-marker[class*="-bottom-"][class*="-right-"]::after {
+        opacity: 1;
+        transform: scale(1.15);
+    }
+}
+
+/* Stacked split rows (mobile): top child lights top 2 + middle 2; bottom child lights middle 2 + bottom 2 */
+@media (max-width: 767px) {
+    site-header:has(+ div.grid > div.relative[class*="border-r"]:is(:hover, :focus-within)) header > .tech-marker,
+    div.border-b.relative:has(+ div.grid > div.relative[class*="border-r"]:is(:hover, :focus-within)) > .tech-marker,
+    div.grid.border-b.relative:has(> div.relative[class*="border-r"] + div:is(:hover, :focus-within)) > .tech-marker,
+    :is(.max-w-5xl, .max-w-6xl):has(> div.grid:last-child > div.relative[class*="border-r"] + div:is(:hover, :focus-within)) > .tech-marker[class*="-bottom-"] {
+        border-color: rgba(245, 48, 3, 0.65);
+        transform: scale(1.14);
+    }
+
+    .dark site-header:has(+ div.grid > div.relative[class*="border-r"]:is(:hover, :focus-within)) header > .tech-marker,
+    .dark div.border-b.relative:has(+ div.grid > div.relative[class*="border-r"]:is(:hover, :focus-within)) > .tech-marker,
+    .dark div.grid.border-b.relative:has(> div.relative[class*="border-r"] + div:is(:hover, :focus-within)) > .tech-marker,
+    .dark :is(.max-w-5xl, .max-w-6xl):has(> div.grid:last-child > div.relative[class*="border-r"] + div:is(:hover, :focus-within)) > .tech-marker[class*="-bottom-"] {
+        border-color: rgba(255, 45, 32, 0.72);
+    }
+
+    site-header:has(+ div.grid > div.relative[class*="border-r"]:is(:hover, :focus-within)) header > .tech-marker::after,
+    div.border-b.relative:has(+ div.grid > div.relative[class*="border-r"]:is(:hover, :focus-within)) > .tech-marker::after,
+    div.grid.border-b.relative:has(> div.relative[class*="border-r"] + div:is(:hover, :focus-within)) > .tech-marker::after,
+    :is(.max-w-5xl, .max-w-6xl):has(> div.grid:last-child > div.relative[class*="border-r"] + div:is(:hover, :focus-within)) > .tech-marker[class*="-bottom-"]::after {
+        opacity: 1;
+        transform: scale(1.15);
+    }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -2069,7 +2145,7 @@ a[title="Download Resume"]::before {
 .subcategory-filter-btn:hover::before,
 .subcategory-filter-btn:focus-visible::before {
     opacity: 0.9;
-    animation-duration: 2.2s;
+    animation-duration: 1.4s;
 }
 
 .category-filter-btn.active-filter,
@@ -2165,7 +2241,7 @@ a[href$="/feed.xml"]:focus-visible::before,
 a[title="Download Resume"]:hover::before,
 a[title="Download Resume"]:focus-visible::before {
     opacity: 1;
-    animation-duration: 2.2s;
+    animation-duration: 1.4s;
 }
 
 @keyframes btn-border-orbit {
@@ -2315,12 +2391,6 @@ section .flex-wrap > span.rounded.border:hover::after {
     color: var(--social-trace, #ffffff) !important;
 }
 
-.flex-wrap > a.w-10.h-10.rounded:hover::before,
-.flex-wrap > a.w-10.h-10.rounded:focus-visible::before {
-    opacity: 1;
-    animation-duration: 2.2s;
-}
-
 .flex-wrap > a.w-10.h-10.rounded:nth-child(even)::before {
     animation-direction: reverse;
     animation-duration: 10.5s;
@@ -2335,6 +2405,12 @@ section .flex-wrap > span.rounded.border:hover::after {
 .flex-wrap > a.w-10.h-10.rounded:nth-child(4n)::before {
     animation-duration: 8.8s;
     animation-delay: -6.2s;
+}
+
+.flex-wrap > a.w-10.h-10.rounded:hover::before,
+.flex-wrap > a.w-10.h-10.rounded:focus-visible::before {
+    opacity: 1;
+    animation-duration: 1.4s;
 }
 
 .flex-wrap > a.w-10.h-10.rounded[href*="x.com"],
@@ -2549,7 +2625,7 @@ a[href*="subject=Sponsorship"].border:focus-visible::before,
 a[href="mailto:mrpunyapal@gmail.com"].px-5.py-2:hover::before,
 a[href="mailto:mrpunyapal@gmail.com"].px-5.py-2:focus-visible::before {
     opacity: 1;
-    animation-duration: 2.2s;
+    animation-duration: 1.4s;
 }
 
 /* Moving 1px Underline Spark on Inline Paragraph Links */
@@ -2800,7 +2876,7 @@ a[href*="github.com/MrPunyapal"].text-xs.font-mono:focus-visible {
 .filter-btn:hover::before,
 .filter-btn:focus-visible::before {
     opacity: 0.92;
-    animation-duration: 2.2s;
+    animation-duration: 1.4s;
 }
 
 .dark .filter-btn:hover,
@@ -2922,7 +2998,7 @@ a[href^="https://twitter.com/intent/tweet"]:focus-visible::before,
 a[href^="https://x.com/intent/tweet"]:hover::before,
 a[href^="https://x.com/intent/tweet"]:focus-visible::before {
     opacity: 0.95;
-    animation-duration: 2.2s;
+    animation-duration: 1.4s;
 }
 
 a[href^="/blog?q="],
@@ -3063,7 +3139,7 @@ a[href^="/tips?q="]:focus-visible::after {
 #close-filter-drawer-btn:hover::before,
 #close-filter-drawer-btn:focus-visible::before {
     opacity: 1;
-    animation-duration: 2.2s;
+    animation-duration: 1.4s;
 }
 
 /* Talks Card Actions & Metadata Chips Consistency */
@@ -3132,7 +3208,7 @@ a[href^="/tips?q="]:focus-visible::after {
 .talk-icon-btn:hover::before,
 .talk-icon-btn:focus-visible::before {
     opacity: 0.95;
-    animation-duration: 2.2s;
+    animation-duration: 1.4s;
 }
 
 .talk-icon-btn:hover,

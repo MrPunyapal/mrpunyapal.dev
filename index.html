@@ -299,8 +299,10 @@
                 <div class="md:col-span-4 lg:col-span-4 p-6 sm:p-8 md:px-10 lg:px-12 border-b md:border-b-0 md:border-r border-slate-200 dark:border-slate-800 flex items-center justify-center relative">
                     <div class="rail-pulse-v-track hidden md:block" aria-hidden="true"><div class="rail-pulse-v"></div></div>
                     <!-- Intersections -->
-                    <div class="tech-marker -top-[4px] -right-[4px] hidden md:block"></div>
-                    <div class="tech-marker -bottom-[4px] -right-[4px] hidden md:block"></div>
+                    <div class="tech-marker -top-[4px] -right-[4px] hidden md:block" aria-hidden="true"></div>
+                    <div class="tech-marker -bottom-[4px] -right-[4px] hidden md:block" aria-hidden="true"></div>
+                    <div class="tech-marker -bottom-[4px] -left-[4px] md:hidden" aria-hidden="true"></div>
+                    <div class="tech-marker -bottom-[4px] -right-[4px] md:hidden" aria-hidden="true"></div>
                     <!-- Ant Lines Originating from Photo -->
                     <div class="absolute inset-0 z-0 opacity-100 pointer-events-none overflow-hidden" aria-hidden="true">
                         <svg class="w-full h-full" width="400" height="400" viewBox="0 0 400 400" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -584,6 +586,11 @@
                 <!-- Connect Nodes -->
                 <div class="md:col-span-8 lg:col-span-8 p-6 sm:p-8 border-b md:border-b-0 md:border-r border-slate-200 dark:border-slate-800 relative">
                     <div class="rail-pulse-v-track rail-pulse-v-reverse hidden md:block" aria-hidden="true"><div class="rail-pulse-v"></div></div>
+                    <!-- Intersections -->
+                    <div class="tech-marker -top-[4px] -right-[4px] hidden md:block" aria-hidden="true"></div>
+                    <div class="tech-marker -bottom-[4px] -right-[4px] hidden md:block" aria-hidden="true"></div>
+                    <div class="tech-marker -bottom-[4px] -left-[4px] md:hidden" aria-hidden="true"></div>
+                    <div class="tech-marker -bottom-[4px] -right-[4px] md:hidden" aria-hidden="true"></div>
                     <h2 class="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-widest mb-6">Connect Nodes</h2>
                     <div class="flex flex-wrap gap-2.5 sm:gap-3 lg:gap-3.5">
                         <a href="https://x.com/MrPunyapal" target="_blank" rel="me noopener noreferrer" class="w-10 h-10 flex items-center justify-center border border-slate-200 dark:border-slate-800 dark:text-slate-300 rounded hover:bg-black hover:text-white hover:border-black dark:hover:bg-white dark:hover:text-black dark:hover:border-white transition-all" aria-label="Visit my X profile">
