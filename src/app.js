@@ -129,44 +129,55 @@ document.addEventListener('DOMContentLoaded', function() {
         });
     });
     
-    // Door & Lazy Loaded PHP Elephpant Interaction System
-    const doorContainer = document.getElementById('door-container');
-    const doorMessage = document.getElementById('doorMessage');
-    let isElephpantHome = false;
-    let elephpantInitialized = false;
+    // Standing PHP Elephpant Interaction System
+    const elephpantSpot = document.getElementById('elephpant-spot');
+    const desktopPlaceholder = document.getElementById('desktop-door-placeholder');
+    const mobilePlaceholder = document.getElementById('mobile-door-placeholder');
+    let isPartyMode = false;
+    let sharedAudioContext = null;
 
-    // The door's visible text changes as the elephpant comes and goes, so set the
-    // accessible name from it. WCAG 2.5.3 requires the accessible name to contain
-    // the visible label, and the two drift apart if they are updated separately.
-    function setDoorMessage(text, hint) {
-        if (doorMessage) doorMessage.textContent = text;
-        if (doorContainer) doorContainer.setAttribute('aria-label', `${text}: ${hint}`);
+    function getElephpantBurstCenter() {
+        if (!elephpantSpot) {
+            return { x: window.innerWidth / 2, y: window.innerHeight / 2 };
+        }
+        const rect = elephpantSpot.getBoundingClientRect();
+        if (!rect.width && !rect.height) {
+            return { x: window.innerWidth / 2, y: window.innerHeight / 2 };
+        }
+        return {
+            x: rect.left + rect.width / 2,
+            y: rect.top + rect.height / 2
+        };
     }
 
-    // Confetti effect with DocumentFragment and rAF batching
+    // Confetti burst localized around the elephpant area
     function createConfetti() {
         requestAnimationFrame(() => {
+            const { x: cx, y: cy } = getElephpantBurstCenter();
             const colors = ['#ff6b6b', '#4ecdc4', '#45b7d1', '#f9ca24', '#6c5ce7', '#a29bfe'];
             const fragment = document.createDocumentFragment();
             const created = [];
-            for (let i = 0; i < 35; i++) {
+            for (let i = 0; i < 30; i++) {
                 const confetti = document.createElement('div');
                 confetti.className = 'confetti';
+                const size = 6 + Math.floor(Math.random() * 4);
+                const startX = cx + (Math.random() - 0.5) * 44;
+                const startY = cy + (Math.random() - 0.5) * 26;
                 confetti.style.cssText = `
                     position: fixed;
-                    width: 10px;
-                    height: 10px;
+                    width: ${size}px;
+                    height: ${size}px;
                     background: ${colors[Math.floor(Math.random() * colors.length)]};
-                    top: 50%;
-                    left: 50%;
+                    top: ${startY}px;
+                    left: ${startX}px;
                     border-radius: 50%;
                     pointer-events: none;
                     z-index: 9998;
-                    animation: confettiFall ${1 + Math.random() * 2}s linear forwards;
+                    animation: confettiFall ${0.9 + Math.random() * 1.1}s ease-out forwards;
                     transform: translate(-50%, -50%) rotate(${Math.random() * 360}deg);
                 `;
-                confetti.style.setProperty('--tx', (Math.random() - 0.5) * 1000 + 'px');
-                confetti.style.setProperty('--ty', Math.random() * 1000 + 'px');
+                confetti.style.setProperty('--tx', (Math.random() - 0.5) * 260 + 'px');
+                confetti.style.setProperty('--ty', (-70 + Math.random() * 200) + 'px');
                 confetti.style.setProperty('--rz', Math.random() * 720 + 'deg');
                 fragment.appendChild(confetti);
                 created.push(confetti);
@@ -174,39 +185,41 @@ document.addEventListener('DOMContentLoaded', function() {
             document.body.appendChild(fragment);
             setTimeout(() => {
                 created.forEach(c => c.remove());
-            }, 3000);
+            }, 2200);
         });
     }
-    
-    // Fireworks effect with DocumentFragment and rAF batching
+
+    // Fireworks cracker bursts localized around the elephpant area
     function createFireworks() {
         const colors = ['#ff6b6b', '#4ecdc4', '#45b7d1', '#f9ca24', '#6c5ce7'];
         for (let i = 0; i < 3; i++) {
             setTimeout(() => {
                 requestAnimationFrame(() => {
-                    const x = 20 + Math.random() * 60;
-                    const y = 20 + Math.random() * 60;
+                    const { x: cx, y: cy } = getElephpantBurstCenter();
+                    const x = Math.min(window.innerWidth - 24, Math.max(24, cx + (Math.random() - 0.5) * 180));
+                    const y = Math.min(window.innerHeight - 24, Math.max(24, cy + (Math.random() - 0.5) * 110));
                     const fragment = document.createDocumentFragment();
                     const created = [];
                     for (let j = 0; j < 20; j++) {
                         const particle = document.createElement('div');
+                        particle.className = 'elephpant-cracker';
                         particle.style.cssText = `
                             position: fixed;
-                            width: 6px;
-                            height: 6px;
+                            width: 5px;
+                            height: 5px;
                             background: ${colors[Math.floor(Math.random() * colors.length)]};
-                            top: ${y}%;
-                            left: ${x}%;
+                            top: ${y}px;
+                            left: ${x}px;
                             border-radius: 50%;
                             pointer-events: none;
                             z-index: 9998;
-                            box-shadow: 0 0 10px currentColor;
+                            box-shadow: 0 0 8px currentColor;
                         `;
                         const angle = (j / 20) * Math.PI * 2;
-                        const velocity = 100 + Math.random() * 100;
+                        const velocity = 50 + Math.random() * 65;
                         const tx = Math.cos(angle) * velocity;
                         const ty = Math.sin(angle) * velocity;
-                        particle.style.animation = `fireworkParticle 1s ease-out forwards`;
+                        particle.style.animation = `fireworkParticle 0.9s ease-out forwards`;
                         particle.style.setProperty('--tx', tx + 'px');
                         particle.style.setProperty('--ty', ty + 'px');
                         fragment.appendChild(particle);
@@ -217,12 +230,11 @@ document.addEventListener('DOMContentLoaded', function() {
                         created.forEach(p => p.remove());
                     }, 1000);
                 });
-            }, i * 300);
+            }, i * 260);
         }
     }
-    
+
     // Shared AudioContext for trumpet sound to avoid instantiation latency
-    let sharedAudioContext = null;
     function playTrumpetSound() {
         setTimeout(() => {
             if (typeof AudioContext !== 'undefined' || typeof webkitAudioContext !== 'undefined') {
@@ -236,18 +248,18 @@ document.addEventListener('DOMContentLoaded', function() {
                     }
                     const oscillator = sharedAudioContext.createOscillator();
                     const gainNode = sharedAudioContext.createGain();
-                    
+
                     oscillator.connect(gainNode);
                     gainNode.connect(sharedAudioContext.destination);
-                    
+
                     oscillator.type = 'sine';
                     oscillator.frequency.setValueAtTime(200, sharedAudioContext.currentTime);
                     oscillator.frequency.exponentialRampToValueAtTime(400, sharedAudioContext.currentTime + 0.1);
                     oscillator.frequency.exponentialRampToValueAtTime(150, sharedAudioContext.currentTime + 0.3);
-                    
+
                     gainNode.gain.setValueAtTime(0.3, sharedAudioContext.currentTime);
                     gainNode.gain.exponentialRampToValueAtTime(0.01, sharedAudioContext.currentTime + 0.5);
-                    
+
                     oscillator.start(sharedAudioContext.currentTime);
                     oscillator.stop(sharedAudioContext.currentTime + 0.5);
                 } catch (e) {
@@ -257,228 +269,37 @@ document.addEventListener('DOMContentLoaded', function() {
         }, 60);
     }
 
-    // Responsive Door Positioning
-    function positionDoor() {
-        const desktopPlaceholder = document.getElementById('desktop-door-placeholder');
-        const mobilePlaceholder = document.getElementById('mobile-door-placeholder');
-        
-        if (!desktopPlaceholder || !mobilePlaceholder || !doorContainer) return;
-
-        if (window.innerWidth < 768) {
-            // Mobile: Move to bottom placeholder
-            if (doorContainer.parentElement !== mobilePlaceholder) {
-                mobilePlaceholder.appendChild(doorContainer);
-            }
-        } else {
-            // Desktop: Move to about section placeholder
-            if (doorContainer.parentElement !== desktopPlaceholder) {
-                desktopPlaceholder.appendChild(doorContainer);
-            }
+    function positionElephpant() {
+        if (!desktopPlaceholder || !mobilePlaceholder || !elephpantSpot) return;
+        const targetParent = window.innerWidth < 768 ? mobilePlaceholder : desktopPlaceholder;
+        if (elephpantSpot.parentElement !== targetParent) {
+            targetParent.appendChild(elephpantSpot);
         }
     }
 
-    positionDoor();
-    window.addEventListener('resize', positionDoor);
+    positionElephpant();
+    window.addEventListener('resize', positionElephpant);
 
-    function getElephpant() {
-        return document.getElementById('runningElephpant');
-    }
+    if (elephpantSpot) {
+        elephpantSpot.addEventListener('click', function() {
+            isPartyMode = !isPartyMode;
+            elephpantSpot.classList.toggle('party-mode', isPartyMode);
+            elephpantSpot.setAttribute('aria-pressed', isPartyMode ? 'true' : 'false');
 
-    function initElephpant() {
-        let elephpant = getElephpant();
-        if (elephpant) return elephpant;
-
-        const template = document.getElementById('elephpantTemplate');
-        if (template) {
-            const clone = template.content.cloneNode(true);
-            document.body.appendChild(clone);
-            elephpant = getElephpant();
-        }
-
-        if (!elephpant) return null;
-        if (elephpantInitialized) return elephpant;
-        elephpantInitialized = true;
-
-        let isPartyMode = false;
-
-        elephpant.style.pointerEvents = 'auto';
-        elephpant.style.cursor = 'pointer';
-
-        elephpant.addEventListener('click', function(e) {
-            e.stopPropagation();
-            requestAnimationFrame(() => {
-                if (isPartyMode) {
-                    elephpant.classList.remove('party-mode');
-                    isPartyMode = false;
-                } else {
-                    elephpant.classList.add('party-mode');
-                    isPartyMode = true;
+            if (isPartyMode) {
+                requestAnimationFrame(() => {
                     createConfetti();
                     createFireworks();
                     playTrumpetSound();
                     trackEvent('elephpant_interaction', {
                         action: 'party_mode_enabled'
                     });
-                }
-            });
-        });
-
-        // Initial Sequence: Speed up initially, then go home after a few seconds
-        setTimeout(() => {
-            elephpant.classList.add('turbo-mode');
-            setTimeout(() => {
-                sendElephpantHome();
-            }, 3000);
-        }, 1000);
-
-        return elephpant;
-    }
-
-    // The elephpant is pinned to a fixed bottom/right corner and every move it
-    // makes is a transform away from that corner, so nothing it does can shift
-    // the page layout. These two turn a "distance from the viewport edges"
-    // target into the matching translation.
-    function getElephpantAnchor(elephpant) {
-        const style = window.getComputedStyle(elephpant);
-        return {
-            bottom: parseFloat(style.bottom) || 0,
-            right: parseFloat(style.right) || 0,
-        };
-    }
-
-    function translateFrom(anchor, bottom, right) {
-        // A larger bottom sits higher up and a larger right sits further left.
-        return `translate3d(${anchor.right - right}px, ${anchor.bottom - bottom}px, 0)`;
-    }
-
-    function sendElephpantHome() {
-        const elephpant = getElephpant();
-        if (!elephpant || isElephpantHome) return;
-        
-        requestAnimationFrame(() => {
-            // Batch all DOM reads first to eliminate forced reflow / layout thrashing
-            const rect = elephpant.getBoundingClientRect();
-            const windowHeight = window.innerHeight;
-            const windowWidth = window.innerWidth;
-            const anchor = getElephpantAnchor(elephpant);
-            const doorRect = doorContainer ? doorContainer.getBoundingClientRect() : { bottom: 0, right: 0, width: 0 };
-            const elephpantSize = elephpant.offsetWidth || 220;
-
-            const currentBottom = windowHeight - rect.bottom;
-            const currentRight = windowWidth - rect.right;
-            const scaledSize = elephpantSize * 0.5;
-            const offset = (elephpantSize - scaledSize) / 2;
-            
-            const targetBottom = (windowHeight - doorRect.bottom) - offset;
-            const doorCenterFromRight = (windowWidth - doorRect.right) + (doorRect.width / 2);
-            const targetRight = doorCenterFromRight - (elephpantSize / 2);
-
-            // Batch all DOM writes without interleaved reads
-            elephpant.style.animation = 'none';
-            elephpant.style.transform = translateFrom(anchor, currentBottom, currentRight);
-            elephpant.classList.remove('party-mode', 'turbo-mode', 'celebration-mode');
-            
-            if (doorContainer) doorContainer.classList.add('open');
-            elephpant.classList.add('returning-home');
-            elephpant.style.transform = `${translateFrom(anchor, targetBottom, targetRight)} scale(0.5)`;
-            
-            setTimeout(() => {
-                elephpant.classList.add('hidden-behind-door');
-                elephpant.style.opacity = '0';
-                elephpant.style.pointerEvents = 'none';
-                if (doorContainer) doorContainer.classList.remove('open');
-                setDoorMessage("Knock to see me", "reveals the elephpant easter egg");
-                isElephpantHome = true;
-            }, 1500);
+                });
+            }
         });
     }
 
-    function releaseElephpant() {
-        const elephpant = initElephpant();
-        if (!elephpant || !isElephpantHome) return;
-        
-        if (doorContainer) doorContainer.classList.add('open');
-        
-        setTimeout(() => {
-            // Batch all DOM reads first
-            const doorRect = doorContainer ? doorContainer.getBoundingClientRect() : { bottom: 0, right: 0, width: 0 };
-            const windowHeight = window.innerHeight;
-            const windowWidth = window.innerWidth;
-            const elephpantSize = elephpant.offsetWidth || 220;
-            const anchor = getElephpantAnchor(elephpant);
-
-            const scaledSize = elephpantSize * 0.5;
-            const offset = (elephpantSize - scaledSize) / 2;
-            const targetBottom = (windowHeight - doorRect.bottom) - offset;
-            const doorCenterFromRight = (windowWidth - doorRect.right) + (doorRect.width / 2);
-            const startRight = doorCenterFromRight - (elephpantSize / 2);
-
-            // Batch all DOM writes
-            elephpant.classList.remove('hidden-behind-door');
-            elephpant.style.opacity = '1';
-            elephpant.style.pointerEvents = 'auto';
-
-            // Step 1: Emerge directly from the hut door at half scale
-            elephpant.style.transition = 'none';
-            elephpant.style.transform = `${translateFrom(anchor, targetBottom, startRight)} scale(0.5)`;
-
-            requestAnimationFrame(() => {
-                elephpant.classList.remove('returning-home');
-                elephpant.classList.add('exiting-door');
-
-                // Step 2: Step out of the hut and transition down to screen perimeter run
-                elephpant.style.transition = 'transform 1s cubic-bezier(0.2, 0.8, 0.2, 1)';
-                elephpant.style.transform = 'translate3d(0px, 0px, 0) scaleX(1)';
-            });
-
-            setTimeout(() => {
-                elephpant.classList.remove('exiting-door');
-                elephpant.style.animation = '';
-                elephpant.style.transform = '';
-                elephpant.style.transition = '';
-                
-                if (doorContainer) doorContainer.classList.remove('open');
-                setDoorMessage("Knock to hide me", "hides the elephpant easter egg");
-                isElephpantHome = false;
-            }, 1000);
-        }, 400);
-    }
-
-    // Door Click & Keyboard Interaction Event (Immediate visual paint for 0ms INP)
-    function handleDoorInteraction(e) {
-        if (e.type === 'keydown' && e.key !== 'Enter' && e.key !== ' ') {
-            return;
-        }
-        if (e.type === 'keydown') {
-            e.preventDefault();
-        }
-
-        // 1. Immediately toggle the door visually for 0ms interaction response
-        if (doorContainer) {
-            doorContainer.classList.add('open');
-        }
-
-        // 2. Defer audio and elephpant coordination to non-blocking tasks so Next Paint is not delayed
-        requestAnimationFrame(() => {
-            setTimeout(() => {
-                initElephpant();
-                if (isElephpantHome) {
-                    releaseElephpant();
-                    playTrumpetSound();
-                } else {
-                    sendElephpantHome();
-                }
-            }, 0);
-        });
-    }
-
-    if (doorContainer) {
-        doorContainer.addEventListener('click', handleDoorInteraction);
-        doorContainer.addEventListener('keydown', handleDoorInteraction);
-    }
-
-    // Lazy load elephpant and pre-warm AudioContext when browser is idle after load
-    function scheduleLazyElephpant() {
+    function warmAudioOnIdle() {
         const warmAudio = () => {
             try {
                 const AudioCtx = window.AudioContext || window.webkitAudioContext;
@@ -488,21 +309,15 @@ document.addEventListener('DOMContentLoaded', function() {
             } catch (e) {}
         };
         if ('requestIdleCallback' in window) {
-            requestIdleCallback(() => {
-                initElephpant();
-                warmAudio();
-            }, { timeout: 2500 });
+            requestIdleCallback(warmAudio, { timeout: 2500 });
         } else {
-            setTimeout(() => {
-                initElephpant();
-                warmAudio();
-            }, 2000);
+            setTimeout(warmAudio, 2000);
         }
     }
 
     if (document.readyState === 'complete') {
-        scheduleLazyElephpant();
+        warmAudioOnIdle();
     } else {
-        window.addEventListener('load', scheduleLazyElephpant);
+        window.addEventListener('load', warmAudioOnIdle);
     }
 });

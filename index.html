@@ -377,36 +377,159 @@
                         </div>
                     </div>
 
-                    <!-- Door Container Placeholder for Desktop -->
-                    <div id="desktop-door-placeholder" class="relative shrink-0 hidden md:flex items-center justify-center min-w-[120px] min-h-[150px]">
-                        <div id="door-container" class="door-container" role="button" tabindex="0" aria-label="Knock to see me: reveals the elephpant easter egg">
-                            <div class="door-frame-outer">
-                                <div class="door-lintel"></div>
-                                <div class="door-panel left-panel">
-                                    <div class="panel-inner">
-                                        <svg aria-hidden="true" class="door-carving" width="50" height="100" viewBox="0 0 50 100" preserveAspectRatio="none">
-                                            <!-- Left half of elephpant face -->
-                                            <path d="M50,15 C30,10 2,20 2,45 C2,70 25,70 35,60 Q35,80 30,95 L42,100 L50,100 L50,15 Z" class="carving-shape" />
-                                            <circle cx="32" cy="40" r="3" class="carving-eye" />
-                                            <path d="M38,65 Q25,80 35,90" class="carving-tusk" />
-                                        </svg>
-                                    </div>
-                                    <div class="door-handle"></div>
-                                </div>
-                                <div class="door-panel right-panel">
-                                    <div class="panel-inner">
-                                        <svg aria-hidden="true" class="door-carving" width="50" height="100" viewBox="0 0 50 100" preserveAspectRatio="none">
-                                            <!-- Right half of elephpant face -->
-                                            <path d="M0,15 C20,10 48,20 48,45 C48,70 25,70 15,60 Q15,80 20,95 L8,100 L0,100 L0,15 Z" class="carving-shape" />
-                                            <circle cx="18" cy="40" r="3" class="carving-eye" />
-                                            <path d="M12,65 Q25,80 15,90" class="carving-tusk" />
-                                        </svg>
-                                    </div>
-                                    <div class="door-handle"></div>
-                                </div>
-                                <div class="door-message" id="doorMessage">Knock to see me</div>
-                            </div>
-                        </div>
+                    <!-- Elephpant Placeholder for Desktop -->
+                    <div id="desktop-door-placeholder" class="relative shrink-0 hidden md:flex items-center justify-center min-w-[160px] min-h-[120px]">
+                        <button type="button" id="elephpant-spot" class="elephpant-stand focus:outline-none focus-visible:ring-1 focus-visible:ring-red-500/60 rounded-lg" aria-label="PHP Elephpant mascot: toggle party mode" aria-pressed="false">
+                            <svg class="elephpant" width="160" height="120" viewBox="0 0 400 300" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                                <!-- Enhanced gradients and filters for more depth -->
+                                <defs>
+                                    <radialGradient id="elephpantGradient" cx="50%" cy="50%" r="70%" fx="50%" fy="50%">
+                                        <stop offset="0%" style="stop-color:#b8b5cc" />
+                                        <stop offset="60%" style="stop-color:#9691bb" />
+                                        <stop offset="90%" style="stop-color:#777bb4" />
+                                        <stop offset="100%" style="stop-color:#6c70a3" />
+                                    </radialGradient>
+                                    <linearGradient id="trunkGradient" x1="0%" y1="0%" x2="100%" y2="0%">
+                                        <stop offset="0%" style="stop-color:#9691bb" />
+                                        <stop offset="50%" style="stop-color:#8186b8" />
+                                        <stop offset="100%" style="stop-color:#777bb4" />
+                                    </linearGradient>
+                                    <radialGradient id="earGradient" cx="30%" cy="30%" r="80%">
+                                        <stop offset="0%" style="stop-color:#d3d1e3" />
+                                        <stop offset="70%" style="stop-color:#a8a4c9" />
+                                        <stop offset="100%" style="stop-color:#8e89b9" />
+                                    </radialGradient>
+                                    <filter id="softShadow" x="-20%" y="-20%" width="140%" height="140%">
+                                        <feGaussianBlur in="SourceAlpha" stdDeviation="3" />
+                                        <feOffset dx="0" dy="4" result="offsetblur" />
+                                        <feComponentTransfer>
+                                            <feFuncA type="linear" slope="0.3" />
+                                        </feComponentTransfer>
+                                        <feMerge>
+                                            <feMergeNode />
+                                            <feMergeNode in="SourceGraphic" />
+                                        </feMerge>
+                                    </filter>
+                                    <filter id="innerShadow" x="-50%" y="-50%" width="200%" height="200%">
+                                        <feOffset dx="0" dy="2" />
+                                        <feGaussianBlur stdDeviation="2" result="offset-blur" />
+                                        <feFlood flood-color="#6c70a3" flood-opacity="0.3" />
+                                        <feComposite in2="offset-blur" operator="in" />
+                                    </filter>
+                                </defs>
+
+                                <!-- Torso and tail grouped so flank details stay anchored -->
+                                <g class="elephpant-torso">
+                                    <!-- Enhanced body with cute rounded pachyderm shape -->
+                                    <path class="elephpant-body" d="M120,175 Q135,130 210,130 Q285,130 305,160 Q325,185 318,215 Q305,245 260,252 Q200,260 140,250 Q115,245 115,210 Q115,190 120,175" fill="url(#elephpantGradient)" filter="url(#softShadow)" />
+
+                                    <!-- Iconic PHP Logo on flank -->
+                                    <text class="elephpant-logo-text" x="216" y="202" text-anchor="middle" font-family="'JetBrains Mono', system-ui, -apple-system, sans-serif" font-weight="900" font-size="25" fill="#4d517d" opacity="0.6" letter-spacing="2">PHP</text>
+
+                                    <!-- Subtle body folds -->
+                                    <path class="body-detail" d="M150,185 Q195,175 240,185" stroke="#8e89b9" stroke-width="1.2" fill="none" opacity="0.35" />
+                                    <path class="body-detail" d="M160,215 Q195,208 230,215" stroke="#8e89b9" stroke-width="1.2" fill="none" opacity="0.35" />
+
+                                    <!-- Cute unified elephant tail with brush tuft -->
+                                    <g class="elephpant-tail-unified">
+                                        <path class="tail-stem" d="M305,190 Q325,205 322,226" stroke="#777bb4" stroke-width="3.5" fill="none" stroke-linecap="round" />
+                                        <path class="tail-tuft" d="M318,222 C312,238 328,240 324,224 Z" fill="#6c70a3" />
+                                    </g>
+                                </g>
+
+                                <!-- Sturdy pillar elephant legs -->
+                                <g class="elephpant-legs">
+                                    <g class="elephpant-leg back-left">
+                                        <rect x="220" y="220" width="24" height="52" rx="9" fill="url(#elephpantGradient)" opacity="0.85" />
+                                        <circle class="toenail" cx="232" cy="266" r="2.5" fill="#8e89b9" />
+                                    </g>
+                                    <g class="elephpant-leg front-left">
+                                        <rect x="130" y="220" width="24" height="52" rx="9" fill="url(#elephpantGradient)" opacity="0.85" />
+                                        <circle class="toenail" cx="142" cy="266" r="2.5" fill="#8e89b9" />
+                                    </g>
+                                    <g class="elephpant-leg back-right">
+                                        <rect x="252" y="224" width="25" height="52" rx="10" fill="url(#elephpantGradient)" />
+                                        <circle class="toenail" cx="264" cy="270" r="2.5" fill="#8e89b9" />
+                                    </g>
+                                    <g class="elephpant-leg front-right">
+                                        <rect x="160" y="224" width="25" height="52" rx="10" fill="url(#elephpantGradient)" />
+                                        <circle class="toenail" cx="172" cy="270" r="2.5" fill="#8e89b9" />
+                                    </g>
+                                </g>
+
+                                <!-- Unified head group so ears, face, goggles, trunk, and tusks move together -->
+                                <g class="elephpant-head-group">
+                                    <!-- Head with better shape and more details -->
+                                    <ellipse class="elephpant-head" cx="120" cy="140" rx="55" ry="50" fill="url(#elephpantGradient)" />
+
+                                    <!-- Forehead wrinkles for character -->
+                                    <path class="head-wrinkle" d="M85,115 Q120,113 155,115" stroke="#8e89b9" stroke-width="1" fill="none" opacity="0.5" />
+                                    <path class="head-wrinkle" d="M90,125 Q120,123 150,125" stroke="#8e89b9" stroke-width="1" fill="none" opacity="0.5" />
+
+                                    <!-- Enhanced ears grouped with inner fold details -->
+                                    <g class="elephpant-ear-group left-ear">
+                                        <ellipse class="elephpant-ear" cx="80" cy="120" rx="40" ry="50" fill="url(#earGradient)" />
+                                        <path class="ear-detail" d="M60,100 Q90,95 100,110" stroke="#8e89b9" stroke-width="2" fill="none" />
+                                        <path class="ear-detail" d="M55,115 Q85,110 95,125" stroke="#8e89b9" stroke-width="2" fill="none" />
+                                        <path class="ear-detail" d="M50,130 Q75,125 90,140" stroke="#8e89b9" stroke-width="1.5" fill="none" />
+                                        <path class="ear-inner" d="M65,110 Q85,108 95,115" stroke="#a8a4c9" stroke-width="3" fill="none" opacity="0.7" />
+                                    </g>
+
+                                    <g class="elephpant-ear-group right-ear">
+                                        <ellipse class="elephpant-ear" cx="160" cy="120" rx="40" ry="50" fill="url(#earGradient)" />
+                                        <path class="ear-detail" d="M140,100 Q170,95 180,110" stroke="#8e89b9" stroke-width="2" fill="none" />
+                                        <path class="ear-detail" d="M135,115 Q165,110 175,125" stroke="#8e89b9" stroke-width="2" fill="none" />
+                                        <path class="ear-detail" d="M130,130 Q155,125 170,140" stroke="#8e89b9" stroke-width="1.5" fill="none" />
+                                        <path class="ear-inner" d="M145,110 Q165,108 175,115" stroke="#a8a4c9" stroke-width="3" fill="none" opacity="0.7" />
+                                    </g>
+
+                                    <!-- Enhanced eyes with more expression and eyelashes -->
+                                    <g class="eye-group left-eye-group">
+                                        <circle class="elephpant-eye left-eye" cx="105" cy="130" r="10" fill="white" />
+                                        <circle class="elephpant-eye-pupil left-pupil" cx="105" cy="130" r="3" fill="#222" />
+                                        <circle class="eye-highlight left-highlight" cx="104" cy="129" r="1.5" fill="white" />
+                                        <path class="eyelash" d="M100,125 Q102,123 104,125" stroke="#6c70a3" stroke-width="1.5" fill="none" />
+                                        <path class="eyelash" d="M108,125 Q110,123 112,125" stroke="#6c70a3" stroke-width="1.5" fill="none" />
+                                    </g>
+                                    <g class="eye-group right-eye-group">
+                                        <circle class="elephpant-eye right-eye" cx="135" cy="130" r="10" fill="white" />
+                                        <circle class="elephpant-eye-pupil right-pupil" cx="135" cy="130" r="3" fill="#222" />
+                                        <circle class="eye-highlight right-highlight" cx="134" cy="129" r="1.5" fill="white" />
+                                        <path class="eyelash" d="M130,125 Q132,123 134,125" stroke="#6c70a3" stroke-width="1.5" fill="none" />
+                                        <path class="eyelash" d="M138,125 Q140,123 142,125" stroke="#6c70a3" stroke-width="1.5" fill="none" />
+                                    </g>
+
+                                    <!-- Cool Developer Sunglasses / Goggles -->
+                                    <g class="elephpant-goggles">
+                                        <path class="goggles-strap" d="M92,128 Q78,124 66,130" stroke="#18181b" stroke-width="2.5" stroke-linecap="round" fill="none" />
+                                        <path class="goggles-strap" d="M148,128 Q162,124 174,130" stroke="#18181b" stroke-width="2.5" stroke-linecap="round" fill="none" />
+                                        <path d="M90,122 L150,122" stroke="#18181b" stroke-width="3" stroke-linecap="round" />
+                                        <path d="M116,128 Q120,124 124,128" stroke="#18181b" stroke-width="3.5" fill="none" />
+                                        <rect class="goggles-lens" x="91" y="121" width="26" height="21" rx="6" fill="#09090b" stroke="#18181b" stroke-width="2" />
+                                        <polygon points="94,123 100,123 95,138 93,138" fill="white" opacity="0.4" />
+                                        <polygon points="102,123 105,123 99,139 97,139" fill="white" opacity="0.22" />
+                                        <rect class="goggles-lens" x="123" y="121" width="26" height="21" rx="6" fill="#09090b" stroke="#18181b" stroke-width="2" />
+                                        <polygon points="126,123 132,123 127,138 125,138" fill="white" opacity="0.4" />
+                                        <polygon points="134,123 137,123 131,139 129,139" fill="white" opacity="0.22" />
+                                    </g>
+
+                                    <!-- Enhanced trunk grouped with wrinkles, tip, and nostrils -->
+                                    <g class="elephpant-trunk-group">
+                                        <path class="elephpant-trunk" d="M120,155 C110,175 105,195 110,215 Q115,235 125,245 Q135,235 132,215 C132,195 128,175 120,155" fill="url(#trunkGradient)" stroke="#777bb4" stroke-width="2" />
+                                        <path class="trunk-detail" d="M115,180 Q125,185 125,175" stroke="#777bb4" stroke-width="1.5" fill="none" />
+                                        <path class="trunk-detail" d="M115,200 Q125,205 125,195" stroke="#777bb4" stroke-width="1.5" fill="none" />
+                                        <path class="trunk-detail" d="M115,220 Q125,225 125,215" stroke="#777bb4" stroke-width="1.5" fill="none" />
+                                        <path class="trunk-tip" d="M122,245 Q125,248 128,245" stroke="#6c70a3" stroke-width="2" fill="none" />
+                                        <ellipse class="nostril" cx="123" cy="243" rx="1.5" ry="2" fill="#6c70a3" />
+                                        <ellipse class="nostril" cx="127" cy="243" rx="1.5" ry="2" fill="#6c70a3" />
+                                    </g>
+
+                                    <!-- Enhanced tusks -->
+                                    <path class="elephpant-tusk left-tusk" d="M110,160 Q100,170 105,180" stroke="#f5f5f5" stroke-width="5" fill="none" stroke-linecap="round" />
+                                    <path class="elephpant-tusk right-tusk" d="M130,160 Q140,170 135,180" stroke="#f5f5f5" stroke-width="5" fill="none" stroke-linecap="round" />
+                                </g>
+                            </svg>
+                        </button>
                     </div>
                 </div>
             </div>
@@ -529,177 +652,9 @@
             </a>
         </div>
 
-        <!-- Mobile Door Placeholder -->
-        <div id="mobile-door-placeholder" class="md:hidden w-full flex justify-center min-h-[150px]"></div>
+        <!-- Mobile Elephpant Placeholder -->
+        <div id="mobile-door-placeholder" class="md:hidden w-full flex justify-center min-h-[120px]"></div>
     </main>
-
-    <!-- Lazy Loaded Elephpant Template -->
-    <template id="elephpantTemplate">
-        <div class="elephpant-container" id="runningElephpant" aria-hidden="true">
-            <svg class="elephpant" width="400" height="300" viewBox="0 0 400 300" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-                <!-- Enhanced gradients and filters for more depth -->
-                <defs>
-                    <radialGradient id="elephpantGradient" cx="50%" cy="50%" r="70%" fx="50%" fy="50%">
-                        <stop offset="0%" style="stop-color:#b8b5cc" />
-                        <stop offset="60%" style="stop-color:#9691bb" />
-                        <stop offset="90%" style="stop-color:#777bb4" />
-                        <stop offset="100%" style="stop-color:#6c70a3" />
-                    </radialGradient>
-                    <linearGradient id="trunkGradient" x1="0%" y1="0%" x2="100%" y2="0%">
-                        <stop offset="0%" style="stop-color:#9691bb" />
-                        <stop offset="50%" style="stop-color:#8186b8" />
-                        <stop offset="100%" style="stop-color:#777bb4" />
-                    </linearGradient>
-                    <radialGradient id="earGradient" cx="30%" cy="30%" r="80%">
-                        <stop offset="0%" style="stop-color:#d3d1e3" />
-                        <stop offset="70%" style="stop-color:#a8a4c9" />
-                        <stop offset="100%" style="stop-color:#8e89b9" />
-                    </radialGradient>
-                    <filter id="softShadow" x="-20%" y="-20%" width="140%" height="140%">
-                        <feGaussianBlur in="SourceAlpha" stdDeviation="3" />
-                        <feOffset dx="0" dy="4" result="offsetblur" />
-                        <feComponentTransfer>
-                            <feFuncA type="linear" slope="0.3" />
-                        </feComponentTransfer>
-                        <feMerge>
-                            <feMergeNode />
-                            <feMergeNode in="SourceGraphic" />
-                        </feMerge>
-                    </filter>
-                    <filter id="innerShadow" x="-50%" y="-50%" width="200%" height="200%">
-                        <feOffset dx="0" dy="2" />
-                        <feGaussianBlur stdDeviation="2" result="offset-blur" />
-                        <feFlood flood-color="#6c70a3" flood-opacity="0.3" />
-                        <feComposite in2="offset-blur" operator="in" />
-                    </filter>
-                </defs>
-
-                <!-- Enhanced body with cute rounded pachyderm shape -->
-                <path class="elephpant-body" d="M120,175 Q135,130 210,130 Q285,130 305,160 Q325,185 318,215 Q305,245 260,252 Q200,260 140,250 Q115,245 115,210 Q115,190 120,175" fill="url(#elephpantGradient)" filter="url(#softShadow)" />
-
-                <!-- Iconic PHP Logo on flank -->
-                <text class="elephpant-logo-text" x="216" y="202" text-anchor="middle" font-family="'JetBrains Mono', system-ui, -apple-system, sans-serif" font-weight="900" font-size="25" fill="#4d517d" opacity="0.6" letter-spacing="2">PHP</text>
-
-                <!-- Subtle body folds -->
-                <path class="body-detail" d="M150,185 Q195,175 240,185" stroke="#8e89b9" stroke-width="1.2" fill="none" opacity="0.35" />
-                <path class="body-detail" d="M160,215 Q195,208 230,215" stroke="#8e89b9" stroke-width="1.2" fill="none" opacity="0.35" />
-
-                <!-- Head with better shape and more details -->
-                <ellipse class="elephpant-head" cx="120" cy="140" rx="55" ry="50" fill="url(#elephpantGradient)" />
-                
-                <!-- Forehead wrinkles for character -->
-                <path class="head-wrinkle" d="M85,115 Q120,113 155,115" stroke="#8e89b9" stroke-width="1" fill="none"
-                    opacity="0.5" />
-                <path class="head-wrinkle" d="M90,125 Q120,123 150,125" stroke="#8e89b9" stroke-width="1" fill="none"
-                    opacity="0.5" />
-
-                <!-- Enhanced ears with more detail and animation -->
-                <ellipse class="elephpant-ear left-ear" cx="80" cy="120" rx="40" ry="50" fill="url(#earGradient)" />
-                <path class="ear-detail" d="M60,100 Q90,95 100,110" stroke="#8e89b9" stroke-width="2" fill="none" />
-                <path class="ear-detail" d="M55,115 Q85,110 95,125" stroke="#8e89b9" stroke-width="2" fill="none" />
-                <path class="ear-detail" d="M50,130 Q75,125 90,140" stroke="#8e89b9" stroke-width="1.5" fill="none" />
-                <path class="ear-inner" d="M65,110 Q85,108 95,115" stroke="#a8a4c9" stroke-width="3" fill="none" opacity="0.7" />
-
-                <ellipse class="elephpant-ear right-ear" cx="160" cy="120" rx="40" ry="50" fill="url(#earGradient)" />
-                <path class="ear-detail" d="M140,100 Q170,95 180,110" stroke="#8e89b9" stroke-width="2" fill="none" />
-                <path class="ear-detail" d="M135,115 Q165,110 175,125" stroke="#8e89b9" stroke-width="2" fill="none" />
-                <path class="ear-detail" d="M130,130 Q155,125 170,140" stroke="#8e89b9" stroke-width="1.5" fill="none" />
-                <path class="ear-inner" d="M145,110 Q165,108 175,115" stroke="#a8a4c9" stroke-width="3" fill="none" opacity="0.7" />
-
-                <!-- Enhanced eyes with more expression and eyelashes -->
-                <g class="eye-group left-eye-group">
-                    <circle class="elephpant-eye left-eye" cx="105" cy="130" r="10" fill="white" />
-                    <circle class="elephpant-eye-pupil left-pupil" cx="105" cy="130" r="3" fill="#222" />
-                    <circle class="eye-highlight left-highlight" cx="104" cy="129" r="1.5" fill="white" />
-                    <path class="eyelash" d="M100,125 Q102,123 104,125" stroke="#6c70a3" stroke-width="1.5" fill="none" />
-                    <path class="eyelash" d="M108,125 Q110,123 112,125" stroke="#6c70a3" stroke-width="1.5" fill="none" />
-                </g>
-                <g class="eye-group right-eye-group">
-                    <circle class="elephpant-eye right-eye" cx="135" cy="130" r="10" fill="white" />
-                    <circle class="elephpant-eye-pupil right-pupil" cx="135" cy="130" r="3" fill="#222" />
-                    <circle class="eye-highlight right-highlight" cx="134" cy="129" r="1.5" fill="white" />
-                    <path class="eyelash" d="M130,125 Q132,123 134,125" stroke="#6c70a3" stroke-width="1.5" fill="none" />
-                    <path class="eyelash" d="M138,125 Q140,123 142,125" stroke="#6c70a3" stroke-width="1.5" fill="none" />
-                </g>
-
-                <!-- Cool Developer Sunglasses / Goggles -->
-                <g class="elephpant-goggles">
-                    <!-- Goggles Temple Arms / Strap -->
-                    <path class="goggles-strap" d="M92,128 Q78,124 66,130" stroke="#18181b" stroke-width="2.5" stroke-linecap="round" fill="none" />
-                    <path class="goggles-strap" d="M148,128 Q162,124 174,130" stroke="#18181b" stroke-width="2.5" stroke-linecap="round" fill="none" />
-
-                    <!-- Top Brow Bridge Bar -->
-                    <path d="M90,122 L150,122" stroke="#18181b" stroke-width="3" stroke-linecap="round" />
-                    <path d="M116,128 Q120,124 124,128" stroke="#18181b" stroke-width="3.5" fill="none" />
-
-                    <!-- Left Lens -->
-                    <rect class="goggles-lens" x="91" y="121" width="26" height="21" rx="6" fill="#09090b" stroke="#18181b" stroke-width="2" />
-                    <!-- Left Lens Glare Reflections -->
-                    <polygon points="94,123 100,123 95,138 93,138" fill="white" opacity="0.4" />
-                    <polygon points="102,123 105,123 99,139 97,139" fill="white" opacity="0.22" />
-
-                    <!-- Right Lens -->
-                    <rect class="goggles-lens" x="123" y="121" width="26" height="21" rx="6" fill="#09090b" stroke="#18181b" stroke-width="2" />
-                    <!-- Right Lens Glare Reflections -->
-                    <polygon points="126,123 132,123 127,138 125,138" fill="white" opacity="0.4" />
-                    <polygon points="134,123 137,123 131,139 129,139" fill="white" opacity="0.22" />
-                </g>
-
-                <!-- Enhanced trunk with more detail and animation -->
-                <path class="elephpant-trunk" d="M120,155 
-                         C110,175 105,195 110,215 
-                         Q115,235 125,245 
-                         Q135,235 132,215 
-                         C132,195 128,175 120,155" fill="url(#trunkGradient)" stroke="#777bb4" stroke-width="2" />
-
-                <!-- Trunk details and segments -->
-                <path class="trunk-detail" d="M115,180 Q125,185 125,175" stroke="#777bb4" stroke-width="1.5" fill="none" />
-                <path class="trunk-detail" d="M115,200 Q125,205 125,195" stroke="#777bb4" stroke-width="1.5" fill="none" />
-                <path class="trunk-detail" d="M115,220 Q125,225 125,215" stroke="#777bb4" stroke-width="1.5" fill="none" />
-                <path class="trunk-tip" d="M122,245 Q125,248 128,245" stroke="#6c70a3" stroke-width="2" fill="none" />
-                
-                <!-- Trunk nostrils -->
-                <ellipse class="nostril" cx="123" cy="243" rx="1.5" ry="2" fill="#6c70a3" />
-                <ellipse class="nostril" cx="127" cy="243" rx="1.5" ry="2" fill="#6c70a3" />
-
-                <!-- Sturdy pillar elephant legs with proper front/back stance and attached toenails -->
-                <g class="elephpant-legs">
-                    <g class="elephpant-leg back-left">
-                        <rect x="220" y="220" width="24" height="52" rx="9" fill="url(#elephpantGradient)" opacity="0.85" />
-                        <circle class="toenail" cx="232" cy="266" r="2.5" fill="#8e89b9" />
-                    </g>
-                    <g class="elephpant-leg front-left">
-                        <rect x="130" y="220" width="24" height="52" rx="9" fill="url(#elephpantGradient)" opacity="0.85" />
-                        <circle class="toenail" cx="142" cy="266" r="2.5" fill="#8e89b9" />
-                    </g>
-                    <g class="elephpant-leg back-right">
-                        <rect x="252" y="224" width="25" height="52" rx="10" fill="url(#elephpantGradient)" />
-                        <circle class="toenail" cx="264" cy="270" r="2.5" fill="#8e89b9" />
-                    </g>
-                    <g class="elephpant-leg front-right">
-                        <rect x="160" y="224" width="25" height="52" rx="10" fill="url(#elephpantGradient)" />
-                        <circle class="toenail" cx="172" cy="270" r="2.5" fill="#8e89b9" />
-                    </g>
-                </g>
-
-                <!-- Cute unified elephant tail with brush tuft -->
-                <g class="elephpant-tail-unified">
-                    <path class="tail-stem" d="M305,190 Q325,205 322,226" stroke="#777bb4" stroke-width="3.5" fill="none" stroke-linecap="round" />
-                    <path class="tail-tuft" d="M318,222 C312,238 328,240 324,224 Z" fill="#6c70a3" />
-                </g>
-
-                <!-- Enhanced tusks -->
-                <path class="elephpant-tusk left-tusk" d="M110,160 Q100,170 105,180" stroke="#f5f5f5" stroke-width="5"
-                    fill="none" stroke-linecap="round" />
-                <path class="elephpant-tusk right-tusk" d="M130,160 Q140,170 135,180" stroke="#f5f5f5" stroke-width="5"
-                    fill="none" stroke-linecap="round" />
-            </svg>
-        </div>
-    </template>
-
-    <!-- Door Container moved to About section -->
-
-    <!-- Enhanced JavaScript for better interactivity -->
 </body>
 
 </html>
