@@ -8,9 +8,878 @@
         <atom:link href="https://mrpunyapal.dev/blog/feed.xml" rel="self" type="application/rss+xml"/>
         <description>Articles, tutorials, and engineering guides for Laravel, PHP, Git, and modern web development by Punyapal Shah.</description>
         <language>en-US</language>
-        <lastBuildDate>Tue, 03 Nov 2026 00:00:00 GMT</lastBuildDate>
+        <lastBuildDate>Fri, 04 Dec 2026 00:00:00 GMT</lastBuildDate>
         <managingEditor>contact@mrpunyapal.dev (Punyapal Shah)</managingEditor>
         <webMaster>contact@mrpunyapal.dev (Punyapal Shah)</webMaster>
+        <item>
+            <title><![CDATA[I benchmarked Laravel PHP, Go, and Rust. The winner changed with the workload.]]></title>
+            <link>https://mrpunyapal.dev/blog/laravel-php-go-rust-benchmark</link>
+            <guid isPermaLink="true">https://mrpunyapal.dev/blog/laravel-php-go-rust-benchmark</guid>
+            <pubDate>Fri, 04 Dec 2026 00:00:00 GMT</pubDate>
+            <description><![CDATA[Laravel Rust led throughput on the real HTML posts page, Octane with FrankenPHP beat Go and Rust on a byte-identical 442-byte JSON endpoint, and SQLite database session writes caused most of the p99 tail latency.]]></description>
+            <content:encoded><![CDATA[<blockquote>
+<p>Laravel Rust led throughput on the real HTML posts page, Octane with FrankenPHP beat Go and Rust on a byte-identical 442-byte JSON endpoint, and SQLite database session writes caused most of the p99 tail latency.</p>
+</blockquote>
+<p><em>Experiments run December 3, 2026, under WSL2.</em></p>
+<p>This started as a quick Laravel Go vs. Laravel Rust test. I added Laravel PHP just to have a reference baseline to compare against. Then people started asking fair questions: what if you run PHP on Octane? What if every stack runs the exact same SQL query and returns the exact same JSON? What about PHP 8.5 and 8.6? What about CPU, memory, and compile times?</p>
+<p>So the quick comparison turned into a much longer rabbit hole, and no single stack won everything. Laravel Rust pushed the highest throughput on the real HTML posts page. When I stripped out templates and gave every stack the same SQL query and a SHA-256 identical 442-byte JSON response, Laravel Octane with FrankenPHP beat both Go and Rust. And the biggest tail-latency problem I hit had nothing to do with language speed at all: SQLite database sessions were serializing writes on simple GET requests.</p>
+<h2>The setup</h2>
+<p>Everything ran locally over loopback on one machine, one stack at a time: an Intel Core i7-12700H with 20 logical CPUs visible to WSL2 and 7.6 GiB of WSL memory (6.7 GiB available at initial check), running Ubuntu 22.04.5 LTS on kernel <code>6.18.58.1-microsoft-standard-WSL2</code>. HTTP load runs used a local Node.js 24.19.0 client, and browser measurements used Chromium 159. All three apps lived on the WSL Linux filesystem with production settings, debug off, SQLite WAL enabled, and database-backed sessions unless a test explicitly switched drivers.</p>
+<table>
+<thead>
+<tr>
+<th>Project</th>
+<th>Starting revision</th>
+<th>Framework and toolchain</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><a href="https://github.com/MrPunyapal/basic-crud">Laravel PHP CRUD</a></td>
+<td><code>a1ee55c</code></td>
+<td>Laravel 13.38.0; initial baseline used PHP 8.4.13, Nginx 1.18.0, and a static 4-worker PHP-FPM pool with OPcache</td>
+</tr>
+<tr>
+<td><a href="https://github.com/MrPunyapal/basic-crud-go">Laravel Go CRUD</a></td>
+<td><code>721260f</code></td>
+<td>Laravel Go <code>go.laravel.com v0.1.0</code>, Go 1.27.4</td>
+</tr>
+<tr>
+<td><a href="https://github.com/MrPunyapal/basic-crud-rust">Laravel Rust CRUD</a></td>
+<td><code>c29b141</code></td>
+<td><code>laravel-rust =0.1.2</code>, rustc and Cargo 1.100.1</td>
+</tr>
+</tbody></table>
+<p>One qualifier up front: these are local SQLite CRUD runs. They measure something very different from <a href="https://laravel.com/blog/laravel-rust-benchmark">Laravel&#39;s Cloud benchmark</a> (<a href="https://github.com/laravel/laravel-framework-benchmarking-2026">source</a>), which hit a read-only MySQL API (200 chirps, 10 authors) and reported best 10-second k6 windows of 1,774 req/s for Rust, 1,294 for Go, and 97 for Laravel PHP. Separate independent testing on Laravel Rust 0.1.3 also saw roughly 40% faster MySQL writes after raising its connection pool from 10 to 100.</p>
+<h2>The first Go vs. Rust run</h2>
+<p>My initial pass pitted Go against Rust on a small 60-post fixture (10 categories, 48 published posts, 6 featured posts) using a Python HTTP/1.1 client with 10 warm-up requests, 60 sequential requests, and 80 requests across 8 concurrent clients:</p>
+<table>
+<thead>
+<tr>
+<th>Measurement</th>
+<th align="right">Laravel Go</th>
+<th align="right">Laravel Rust</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Main listing preflight</td>
+<td align="right">20,179 B</td>
+<td align="right">19,370 B</td>
+</tr>
+<tr>
+<td>Page two preflight</td>
+<td align="right">20,684 B</td>
+<td align="right">19,805 B</td>
+</tr>
+<tr>
+<td>Sequential listing p50 / p95</td>
+<td align="right">1.42 / 2.47 ms</td>
+<td align="right">0.90 / 1.06 ms</td>
+</tr>
+<tr>
+<td>Sequential listing throughput</td>
+<td align="right">642 req/s</td>
+<td align="right">1,091 req/s</td>
+</tr>
+<tr>
+<td>Eight clients, listing p50 / p95</td>
+<td align="right">4.25 / 8.22 ms</td>
+<td align="right">2.39 / 15.28 ms</td>
+</tr>
+<tr>
+<td>Eight clients, listing throughput</td>
+<td align="right">1,580 req/s</td>
+<td align="right">1,748 req/s</td>
+</tr>
+<tr>
+<td>Cold production build</td>
+<td align="right">29.34 s</td>
+<td align="right">114.11 s</td>
+</tr>
+<tr>
+<td>Immediate rebuild</td>
+<td align="right">0.64 s</td>
+<td align="right">56.54 s</td>
+</tr>
+<tr>
+<td>Executable</td>
+<td align="right">39.54 MiB, stripped</td>
+<td align="right">49.98 MiB, unstripped</td>
+</tr>
+<tr>
+<td>Uncached native tests (with compilation)</td>
+<td align="right">4.70 s (11 tests, 30 subtests)</td>
+<td align="right">46.61 s (8 unit, 10 integration)</td>
+</tr>
+<tr>
+<td>Playwright (3 passed, 1 skipped)</td>
+<td align="right">5.13 s</td>
+<td align="right">5.42 s</td>
+</tr>
+</tbody></table>
+<p>Rust had the lower median at 8 clients, while Go had the lower p95. That split was enough to tell me I needed a real dataset, the PHP reference app for comparison, and a profiler before drawing any conclusions.</p>
+<h2>Adding PHP and fixing the obvious bottlenecks first</h2>
+<p>I brought in the Laravel PHP reference app (leaving its code and data untouched), scaled the deterministic fixture to 100, 10,000, and 100,000 posts (1,584 bytes of rich text each, 10 categories, 80% published, 10% featured, plus a 320 x 180 PNG on the last post), and profiled Go and Rust across 98,280 timed reads with zero errors.</p>
+<p>Three straightforward fixes accounted for most of the gains before touching any server config:</p>
+<ul>
+<li><strong>Splitting unused editor JS:</strong> Both Go and Rust were shipping Trix and Tom Select on the posts listing page, even though only the create and edit forms use them. Moving them to a form-only bundle cut local JS on the listing from 254,491 B to 1,240 B in Go (CSS 38,945 to 13,810 B; warm browser load 26.30 to 17.70 ms) and from 253,286 B to 1,240 B in Rust (CSS 38,542 to 13,447 B; warm browser load 26.00 to 14.90 ms).</li>
+<li><strong>Narrowing listing projections:</strong> In Go, pprof showed 18.6% of sampled CPU going to rich-text sanitization in the listing DTO and about 20% to template execution. Switching to a narrow projection (keeping sanitization on detail pages), reusing pagination links, and premerging locale fallback catalogs cut median allocation cost from 634,604 to 309,917 B/op and allocations from 14,794 to 6,075 per operation. In Rust, where a 30-request trace showed 0.591 ms median for the post query, 0.039 ms for paginator metadata, and 0.249 ms for view/context work, I applied a typed listing projection, a metadata-only paginator, and owned view context passing.</li>
+<li><strong>Indexing <code>(deleted_at, title)</code>:</strong> Adding a composite index on <code>(deleted_at, title)</code> in Go and Rust dropped a 10,000-row title-sort SQL probe from 5.028 ms to 0.022 ms (and right back to 5.113 ms when removed). A substring-search count probe dropped from 5.169 to 0.765 ms (5.129 ms without the index), though leading-wildcard search still scans and took 1.08 s median in Go at 100,000 posts and 10 clients.</li>
+</ul>
+<p>Tracing individual SQL statements also showed where request time went before optimization: a warm Go listing took 0.15 ms to read the session, 0.40 ms to count posts, 0.16 ms to fetch the page, 0.15 ms to fetch categories, and 2.58 ms to update the session. Rust measured 0.21, 0.39, 0.22, 0.14, and 4.79 ms for the same steps (a separate PHP CLI trace showed 1.02 ms session read, 7.10 ms count, 10.59 ms page, 0.08 ms later session lookup, and 4.76 ms session insert).</p>
+<p>At 10 concurrent clients (listing at 10,000 posts, title sort at 100,000 posts), those fixes moved the numbers substantially:</p>
+<table>
+<thead>
+<tr>
+<th>App</th>
+<th align="right">Listing p50</th>
+<th align="right">Listing p95</th>
+<th align="right">Listing req/s</th>
+<th align="right">Title sort p50</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>PHP reference</td>
+<td align="right">72.18 ms</td>
+<td align="right">88.06 ms</td>
+<td align="right">135</td>
+<td align="right">307.31 ms</td>
+</tr>
+<tr>
+<td>Go (before -&gt; after)</td>
+<td align="right">5.82 -&gt; 4.18 ms</td>
+<td align="right">58.95 -&gt; 57.51 ms</td>
+<td align="right">346 -&gt; 633</td>
+<td align="right">671.30 -&gt; 14.21 ms</td>
+</tr>
+<tr>
+<td>Rust (before -&gt; after)</td>
+<td align="right">3.08 -&gt; 3.32 ms</td>
+<td align="right">82.19 -&gt; 57.24 ms</td>
+<td align="right">644 -&gt; 869</td>
+<td align="right">935.70 -&gt; 5.89 ms</td>
+</tr>
+</tbody></table>
+<h3>CPU and memory at 10,000 posts</h3>
+<p>Sampling processes every 200 ms across the full 10,000-post route matrix (including warm-up; RSS summed across processes) showed how much CPU time those fixes saved:</p>
+<table>
+<thead>
+<tr>
+<th>App</th>
+<th align="right">Idle RSS</th>
+<th align="right">Peak RSS</th>
+<th align="right">CPU seconds</th>
+<th align="right">Average cores</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>PHP reference</td>
+<td align="right">237.5 MiB</td>
+<td align="right">249.4 MiB</td>
+<td align="right">168.6</td>
+<td align="right">1.61</td>
+</tr>
+<tr>
+<td>Go before</td>
+<td align="right">38.8 MiB</td>
+<td align="right">99.8 MiB</td>
+<td align="right">98.3</td>
+<td align="right">1.94</td>
+</tr>
+<tr>
+<td>Go after</td>
+<td align="right">38.5 MiB</td>
+<td align="right">87.1 MiB</td>
+<td align="right">32.2</td>
+<td align="right">1.43</td>
+</tr>
+<tr>
+<td>Rust before</td>
+<td align="right">59.0 MiB</td>
+<td align="right">142.3 MiB</td>
+<td align="right">43.3</td>
+<td align="right">1.03</td>
+</tr>
+<tr>
+<td>Rust after</td>
+<td align="right">56.0 MiB</td>
+<td align="right">130.1 MiB</td>
+<td align="right">17.1</td>
+<td align="right">0.49</td>
+</tr>
+</tbody></table>
+<h2>Adding Octane and matching the PHP runtime</h2>
+<p>Once PHP was on the board, the first question everyone asked was: what about Octane?</p>
+<p>An initial short-batch Octane check (20,700 requests, zero errors, at 10,000 posts and 10 clients) put PHP-FPM at 72.6 req/s (236.1 / 247.6 MiB idle/peak RSS), Swoole at 175.6 req/s (405.3 / 465.4 MiB), FrankenPHP at 183.8 req/s (263.2 / 686.3 MiB), Laravel Go at 523.1 req/s, and Laravel Rust at 609.1 req/s. However, FrankenPHP 1.14.1 bundled PHP 8.6.0 and SQLite 3.45.2 while FPM and Swoole ran PHP 8.4 and SQLite 3.37.2.</p>
+<p>To keep the comparison fair, I ran a sustained test aligning all three PHP setups on <strong>PHP 8.4.28, SQLite 3.45.2, OPcache enabled, Octane 2.26.0, Swoole 6.3.0, FrankenPHP 1.14.0, and 4 request workers each</strong>. Every workload ran at 10 concurrent clients across two trials with stack order reversed, totaling 690,164 timed requests with zero errors (970,619 including the session experiment). During sampled sustained runs, WSL CPU usage ranged from 9.6% to 63.8% (27.25% median, 1.89% peak 10-second CPU pressure average; a post-test Windows snapshot showed 42% CPU). Partial combined resource records from that round showed 37.8 / 53.1 MiB RSS and 315.68 CPU seconds for Go, and 247.6 / 374.1 MiB RSS and 333.58 CPU seconds for FrankenPHP.</p>
+<h3>Workload A: The real posts HTML page</h3>
+<p>Two 60-second trials per stack against the 10,000-post database. HTML payload sizes differed by app: PHP returned 80,648 B, Go 20,993 B, and Rust 20,190 B. Latencies are the median of the two trial percentiles, and throughput is the two-run range:</p>
+<table>
+<thead>
+<tr>
+<th>Server</th>
+<th align="right">p50</th>
+<th align="right">p95</th>
+<th align="right">p99</th>
+<th align="right">Requests/sec</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>PHP-FPM + OPcache</td>
+<td align="right">82.27 ms</td>
+<td align="right">111.79 ms</td>
+<td align="right">143.86 ms</td>
+<td align="right">117.9-118.2</td>
+</tr>
+<tr>
+<td>Octane + Swoole</td>
+<td align="right">73.06 ms</td>
+<td align="right">103.09 ms</td>
+<td align="right">126.32 ms</td>
+<td align="right">126.6-152.3</td>
+</tr>
+<tr>
+<td>Octane + FrankenPHP</td>
+<td align="right">68.37 ms</td>
+<td align="right">92.80 ms</td>
+<td align="right"><strong>114.53 ms</strong></td>
+<td align="right">130.1-155.1</td>
+</tr>
+<tr>
+<td>Laravel Go</td>
+<td align="right">5.34 ms</td>
+<td align="right">70.43 ms</td>
+<td align="right">258.23 ms</td>
+<td align="right">474.7-666.5</td>
+</tr>
+<tr>
+<td>Laravel Rust</td>
+<td align="right"><strong>3.18 ms</strong></td>
+<td align="right"><strong>56.42 ms</strong></td>
+<td align="right">161.11 ms</td>
+<td align="right"><strong>774.4-841.7</strong></td>
+</tr>
+</tbody></table>
+<p>Rust won on median latency and throughput. FrankenPHP had the lowest aggregated p99, while Go&#39;s individual p99 values ranged from 183.32 to 333.13 ms and Rust&#39;s ranged from 138.76 to 183.46 ms.</p>
+<h3>Workload B: The matched 442-byte JSON route</h3>
+<p>Naturally, the next pushback was that PHP was rendering an 80 KB page while Go and Rust were returning 20 KB. To take templates and payload size out of the equation, I added a benchmark-only route with no session or auth work. Every stack ran one query against the same 10,000-post database and returned a SHA-256 identical 442-byte JSON response:</p>
+<pre><code class="language-sql">SELECT id, title
+FROM posts
+WHERE deleted_at IS NULL
+ORDER BY id DESC
+LIMIT 10;</code></pre><p>Two 20-second trials per stack at 10 concurrent clients:</p>
+<table>
+<thead>
+<tr>
+<th>Server</th>
+<th align="right">p50</th>
+<th align="right">p95</th>
+<th align="right">p99</th>
+<th align="right">Requests/sec</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>PHP-FPM + OPcache</td>
+<td align="right">11.74 ms</td>
+<td align="right">15.49 ms</td>
+<td align="right">18.46 ms</td>
+<td align="right">819.0-889.8</td>
+</tr>
+<tr>
+<td>Octane + Swoole</td>
+<td align="right">3.00 ms</td>
+<td align="right">4.58 ms</td>
+<td align="right">5.73 ms</td>
+<td align="right">3,275.0-3,352.2</td>
+</tr>
+<tr>
+<td>Octane + FrankenPHP</td>
+<td align="right"><strong>2.70 ms</strong></td>
+<td align="right"><strong>3.81 ms</strong></td>
+<td align="right"><strong>4.70 ms</strong></td>
+<td align="right"><strong>3,511.2-3,529.4</strong></td>
+</tr>
+<tr>
+<td>Laravel Go</td>
+<td align="right">6.86 ms</td>
+<td align="right">9.99 ms</td>
+<td align="right">12.74 ms</td>
+<td align="right">1,214.3-1,639.6</td>
+</tr>
+<tr>
+<td>Laravel Rust</td>
+<td align="right">3.58 ms</td>
+<td align="right">4.73 ms</td>
+<td align="right">5.59 ms</td>
+<td align="right">2,747.5-2,842.1</td>
+</tr>
+</tbody></table>
+<p>When the query and payload matched, Octane + FrankenPHP won on every single metric, with Octane + Swoole right behind it.</p>
+<h2>Why Go and Rust had 161 to 258 ms p99 spikes</h2>
+<p>Those p99 numbers on the HTML listing still bugged me. Go and Rust had 3 to 5 ms medians, so why were they stalling past 160 ms on a read-only page?</p>
+<p>Tracing a minimal GET showed both apps were reading and updating SQLite sessions on every request (2.58 ms in a Go trace, 4.79 ms in a Rust trace). SQLite WAL lets readers and writers overlap, but writers still have to wait in line.</p>
+<p>Switching the 10,000-post listing to cookie sessions (two 30-second trials at 10 clients, compared against the 60-second database-session runs) made the tail latency collapse:</p>
+<table>
+<thead>
+<tr>
+<th>App</th>
+<th align="right">DB session p50 / p99</th>
+<th align="right">Cookie session p50 / p99</th>
+<th align="right">DB -&gt; cookie req/s</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Go</td>
+<td align="right">5.34 / 258.23 ms</td>
+<td align="right">7.71 / 17.25 ms</td>
+<td align="right">570.6 -&gt; 1,237.0</td>
+</tr>
+<tr>
+<td>Rust</td>
+<td align="right">3.18 / 161.11 ms</td>
+<td align="right">2.59 / 7.86 ms</td>
+<td align="right">808.0 -&gt; 3,436.6</td>
+</tr>
+</tbody></table>
+<p>The same pattern held across concurrency levels in the main 10,000-post matrix (p50 / p95 / p99 in ms / req/s / error rate):</p>
+<table>
+<thead>
+<tr>
+<th>App</th>
+<th align="right">Concurrency</th>
+<th align="right">Database sessions</th>
+<th align="right">Cookie sessions</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Go</td>
+<td align="right">1</td>
+<td align="right">2.52 / 3.70 / 3.98 / 394 / 0.0%</td>
+<td align="right">1.39 / 2.42 / 2.83 / 639 / 0.0%</td>
+</tr>
+<tr>
+<td>Go</td>
+<td align="right">10</td>
+<td align="right">4.18 / 57.51 / 112.03 / 633 / 0.0%</td>
+<td align="right">4.29 / 7.34 / 8.94 / 2,175 / 0.0%</td>
+</tr>
+<tr>
+<td>Go</td>
+<td align="right">50</td>
+<td align="right">44.43 / 100.45 / 161.32 / 672 / 0.0%</td>
+<td align="right">14.86 / 31.83 / 42.05 / 2,845 / 0.0%</td>
+</tr>
+<tr>
+<td>Go</td>
+<td align="right">100</td>
+<td align="right">89.85 / 197.93 / 276.97 / 779 / 0.0%</td>
+<td align="right">25.64 / 52.04 / 62.59 / 3,118 / 0.0%</td>
+</tr>
+<tr>
+<td>Rust</td>
+<td align="right">1</td>
+<td align="right">2.14 / 4.13 / 5.16 / 420 / 0.0%</td>
+<td align="right">0.81 / 1.02 / 1.20 / 1,149 / 0.0%</td>
+</tr>
+<tr>
+<td>Rust</td>
+<td align="right">10</td>
+<td align="right">3.32 / 57.24 / 133.04 / 869 / 0.0%</td>
+<td align="right">1.81 / 5.38 / 7.13 / 4,339 / 0.0%</td>
+</tr>
+<tr>
+<td>Rust</td>
+<td align="right">50</td>
+<td align="right">49.98 / 99.67 / 163.03 / 740 / 0.0%</td>
+<td align="right">6.73 / 13.38 / 15.52 / 6,228 / 0.0%</td>
+</tr>
+<tr>
+<td>Rust</td>
+<td align="right">100</td>
+<td align="right">92.34 / 141.30 / 231.90 / 820 / 0.0%</td>
+<td align="right">13.19 / 30.05 / 33.71 / 5,786 / 0.0%</td>
+</tr>
+</tbody></table>
+<p>Both apps still default to database sessions to preserve their existing behavior, but it was a good reminder that a fast median can hide a serialized writer queue.</p>
+<h2>PHP 8.4 vs. 8.5 vs. 8.6 and compile loops</h2>
+<p>Since the five-stack matrix used PHP 8.4.28 to keep all three PHP servers aligned, I ran a separate PHP-FPM check for 8.5 and 8.6. Everything else stayed constant: Nginx, SQLite 3.37.2, OPcache, 4 workers, and the 80,648-byte listing (two 30-second runs per version, 10 clients, 10,000 posts; 21,688 requests, zero errors):</p>
+<table>
+<thead>
+<tr>
+<th>PHP-FPM version</th>
+<th align="right">p50 across trials</th>
+<th align="right">p99 range</th>
+<th align="right">Requests/sec (trial 1 -&gt; 2)</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>8.4.13</td>
+<td align="right">82.71 ms</td>
+<td align="right">142.65-457.31 ms</td>
+<td align="right">81.20 -&gt; 130.04</td>
+</tr>
+<tr>
+<td>8.5.13</td>
+<td align="right">79.23 ms</td>
+<td align="right">127.09-177.22 ms</td>
+<td align="right">103.69 -&gt; 141.22</td>
+</tr>
+<tr>
+<td>8.6.0</td>
+<td align="right"><strong>73.05 ms</strong></td>
+<td align="right">113.50-175.74 ms</td>
+<td align="right">127.00 -&gt; 137.38</td>
+</tr>
+</tbody></table>
+<p>And on the Go vs. Rust side, runtime numbers are only half the day-to-day experience. After the optimization commits, here is what the compile loop looked like (dependencies already on disk, Vite excluded):</p>
+<table>
+<thead>
+<tr>
+<th>Build metric</th>
+<th align="right">Laravel Go</th>
+<th align="right">Laravel Rust</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Cold compile</td>
+<td align="right">18.96 s</td>
+<td align="right">134.80 s</td>
+</tr>
+<tr>
+<td>Immediate rebuild (same cache)</td>
+<td align="right">0.19 s</td>
+<td align="right">56.78 s</td>
+</tr>
+<tr>
+<td>Release executable</td>
+<td align="right">39.6 MiB (stripped)</td>
+<td align="right">50.0 MiB (unstripped)</td>
+</tr>
+</tbody></table>
+<h2>Where I landed</h2>
+<p>If I had stopped after the first Go vs. Rust pass, or only timed the HTML listing, I would have walked away with a much simpler, and much less accurate, conclusion. Testing the real page showed what each app actually delivers right now. Testing the matched 442-byte JSON route showed how much of that gap disappears once the work is identical.</p>
+<p>Mostly, this reinforced the boring stuff. Splitting unused editor JS, narrowing queries so you stop sanitizing columns you never display, and adding a missing index beat every runtime debate. And if your medians look great while your p99 spikes on SQLite, check whether your GET routes are writing sessions.</p>
+<h2>Full route, write, and browser numbers</h2>
+<p>All HTTP cells below report <strong>p50 / p95 / p99 in milliseconds / successful requests per second / error rate</strong> (medians across three batches). Write percentiles come from 15 operations of each type.</p>
+<h3>Posts listing across fixture sizes</h3>
+<table>
+<thead>
+<tr>
+<th align="right">Posts</th>
+<th align="right">Concurrency</th>
+<th align="right">PHP</th>
+<th align="right">Go before</th>
+<th align="right">Go after</th>
+<th align="right">Rust before</th>
+<th align="right">Rust after</th>
+</tr>
+</thead>
+<tbody><tr>
+<td align="right">100</td>
+<td align="right">1</td>
+<td align="right">10.76 / 13.37 / 16.87 / 89 / 0.0%</td>
+<td align="right">3.09 / 4.97 / 5.71 / 275 / 0.0%</td>
+<td align="right">2.28 / 3.36 / 3.74 / 441 / 0.0%</td>
+<td align="right">1.77 / 2.48 / 2.75 / 523 / 0.0%</td>
+<td align="right">1.72 / 2.46 / 2.64 / 559 / 0.0%</td>
+</tr>
+<tr>
+<td align="right">100</td>
+<td align="right">10</td>
+<td align="right">31.82 / 39.96 / 53.26 / 285 / 0.0%</td>
+<td align="right">4.89 / 59.53 / 137.63 / 497 / 0.0%</td>
+<td align="right">3.07 / 56.90 / 135.68 / 521 / 0.0%</td>
+<td align="right">3.25 / 57.39 / 110.06 / 756 / 0.0%</td>
+<td align="right">3.97 / 82.96 / 182.93 / 562 / 0.0%</td>
+</tr>
+<tr>
+<td align="right">100</td>
+<td align="right">50</td>
+<td align="right">152.26 / 196.13 / 205.93 / 309 / 0.0%</td>
+<td align="right">49.84 / 114.88 / 247.28 / 630 / 0.0%</td>
+<td align="right">39.74 / 96.12 / 157.11 / 747 / 0.0%</td>
+<td align="right">41.11 / 94.22 / 146.44 / 814 / 0.0%</td>
+<td align="right">40.26 / 76.96 / 148.66 / 803 / 0.0%</td>
+</tr>
+<tr>
+<td align="right">100</td>
+<td align="right">100</td>
+<td align="right">290.17 / 308.58 / 314.17 / 334 / 0.0%</td>
+<td align="right">103.57 / 208.46 / 274.42 / 602 / 0.0%</td>
+<td align="right">84.35 / 176.39 / 251.37 / 754 / 0.0%</td>
+<td align="right">96.94 / 141.92 / 213.50 / 823 / 0.0%</td>
+<td align="right">89.75 / 132.68 / 182.23 / 825 / 0.0%</td>
+</tr>
+<tr>
+<td align="right">10,000</td>
+<td align="right">1</td>
+<td align="right">26.86 / 31.59 / 37.64 / 36 / 0.0%</td>
+<td align="right">4.15 / 6.24 / 7.24 / 223 / 0.0%</td>
+<td align="right">2.52 / 3.70 / 3.98 / 394 / 0.0%</td>
+<td align="right">2.13 / 2.95 / 4.00 / 453 / 0.0%</td>
+<td align="right">2.14 / 4.13 / 5.16 / 420 / 0.0%</td>
+</tr>
+<tr>
+<td align="right">10,000</td>
+<td align="right">10</td>
+<td align="right">72.18 / 88.06 / 95.79 / 135 / 0.0%</td>
+<td align="right">5.82 / 58.95 / 244.03 / 346 / 0.0%</td>
+<td align="right">4.18 / 57.51 / 112.03 / 633 / 0.0%</td>
+<td align="right">3.08 / 82.19 / 136.51 / 644 / 0.0%</td>
+<td align="right">3.32 / 57.24 / 133.04 / 869 / 0.0%</td>
+</tr>
+<tr>
+<td align="right">10,000</td>
+<td align="right">50</td>
+<td align="right">360.43 / 386.91 / 392.73 / 137 / 0.0%</td>
+<td align="right">55.80 / 122.07 / 218.25 / 692 / 0.0%</td>
+<td align="right">44.43 / 100.45 / 161.32 / 672 / 0.0%</td>
+<td align="right">43.76 / 96.55 / 147.02 / 881 / 0.0%</td>
+<td align="right">49.98 / 99.67 / 163.03 / 740 / 0.0%</td>
+</tr>
+<tr>
+<td align="right">10,000</td>
+<td align="right">100</td>
+<td align="right">653.09 / 692.58 / 700.18 / 148 / 0.0%</td>
+<td align="right">108.03 / 208.85 / 255.10 / 649 / 0.0%</td>
+<td align="right">89.85 / 197.93 / 276.97 / 779 / 0.0%</td>
+<td align="right">95.02 / 137.31 / 210.28 / 786 / 0.0%</td>
+<td align="right">92.34 / 141.30 / 231.90 / 820 / 0.0%</td>
+</tr>
+<tr>
+<td align="right">100,000</td>
+<td align="right">1</td>
+<td align="right">143.59 / 161.62 / 175.01 / 7 / 0.0%</td>
+<td align="right">7.03 / 8.45 / 9.18 / 139 / 0.0%</td>
+<td align="right">5.51 / 6.62 / 8.16 / 175 / 0.0%</td>
+<td align="right">4.42 / 6.31 / 9.37 / 208 / 0.0%</td>
+<td align="right">4.59 / 5.67 / 7.37 / 215 / 0.0%</td>
+</tr>
+<tr>
+<td align="right">100,000</td>
+<td align="right">10</td>
+<td align="right">358.01 / 476.21 / 485.53 / 25 / 0.0%</td>
+<td align="right">15.00 / 76.21 / 170.18 / 318 / 0.0%</td>
+<td align="right">16.00 / 81.36 / 212.12 / 282 / 0.0%</td>
+<td align="right">6.58 / 61.38 / 143.12 / 418 / 0.0%</td>
+<td align="right">6.95 / 62.35 / 90.88 / 453 / 0.0%</td>
+</tr>
+</tbody></table>
+<h3>Other read routes at 10,000 posts</h3>
+<table>
+<thead>
+<tr>
+<th>Request</th>
+<th align="right">Concurrency</th>
+<th align="right">PHP</th>
+<th align="right">Go before</th>
+<th align="right">Go after</th>
+<th align="right">Rust before</th>
+<th align="right">Rust after</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>/up</code></td>
+<td align="right">1</td>
+<td align="right">2.63 / 3.21 / 5.10 / 368 / 0.0%</td>
+<td align="right">0.20 / 0.30 / 0.72 / 4,385 / 0.0%</td>
+<td align="right">0.15 / 0.28 / 0.61 / 5,097 / 0.0%</td>
+<td align="right">0.09 / 0.53 / 0.91 / 5,141 / 0.0%</td>
+<td align="right">0.11 / 0.28 / 0.49 / 4,732 / 0.0%</td>
+</tr>
+<tr>
+<td><code>/up</code></td>
+<td align="right">10</td>
+<td align="right">6.64 / 8.54 / 8.77 / 1,393 / 0.0%</td>
+<td align="right">0.59 / 1.24 / 1.53 / 14,214 / 0.0%</td>
+<td align="right">0.50 / 2.12 / 2.41 / 13,905 / 0.0%</td>
+<td align="right">0.51 / 1.18 / 1.41 / 16,010 / 0.0%</td>
+<td align="right">0.63 / 1.66 / 1.86 / 10,608 / 0.0%</td>
+</tr>
+<tr>
+<td><code>/posts/&lt;id&gt;</code></td>
+<td align="right">1</td>
+<td align="right">9.97 / 11.85 / 12.61 / 97 / 0.0%</td>
+<td align="right">1.59 / 2.26 / 3.27 / 580 / 0.0%</td>
+<td align="right">1.51 / 2.44 / 3.37 / 591 / 0.0%</td>
+<td align="right">1.18 / 1.95 / 2.49 / 725 / 0.0%</td>
+<td align="right">1.67 / 2.88 / 3.36 / 543 / 0.0%</td>
+</tr>
+<tr>
+<td><code>/posts/&lt;id&gt;</code></td>
+<td align="right">10</td>
+<td align="right">29.05 / 42.00 / 79.99 / 307 / 0.0%</td>
+<td align="right">2.94 / 56.37 / 132.07 / 646 / 0.0%</td>
+<td align="right">3.16 / 55.27 / 186.62 / 505 / 0.0%</td>
+<td align="right">3.17 / 59.01 / 113.00 / 618 / 0.0%</td>
+<td align="right">2.66 / 81.25 / 136.88 / 633 / 0.0%</td>
+</tr>
+<tr>
+<td><code>/posts?search=post+0000</code></td>
+<td align="right">1</td>
+<td align="right">22.36 / 25.22 / 27.92 / 44 / 0.0%</td>
+<td align="right">19.84 / 22.64 / 24.37 / 50 / 0.0%</td>
+<td align="right">12.21 / 14.08 / 15.59 / 80 / 0.0%</td>
+<td align="right">13.28 / 14.90 / 15.98 / 74 / 0.0%</td>
+<td align="right">8.87 / 10.71 / 11.69 / 110 / 0.0%</td>
+</tr>
+<tr>
+<td><code>/posts?search=post+0000</code></td>
+<td align="right">10</td>
+<td align="right">55.09 / 65.93 / 76.48 / 176 / 0.0%</td>
+<td align="right">161.19 / 279.26 / 287.12 / 58 / 0.0%</td>
+<td align="right">102.24 / 132.10 / 160.05 / 95 / 0.0%</td>
+<td align="right">26.41 / 60.19 / 131.80 / 287 / 0.0%</td>
+<td align="right">23.27 / 50.08 / 135.23 / 339 / 0.0%</td>
+</tr>
+<tr>
+<td><code>/posts?published=1</code></td>
+<td align="right">1</td>
+<td align="right">25.90 / 28.13 / 34.75 / 38 / 0.0%</td>
+<td align="right">3.88 / 6.75 / 7.43 / 227 / 0.0%</td>
+<td align="right">2.58 / 3.71 / 4.90 / 374 / 0.0%</td>
+<td align="right">2.01 / 2.83 / 5.96 / 461 / 0.0%</td>
+<td align="right">2.58 / 3.87 / 4.28 / 375 / 0.0%</td>
+</tr>
+<tr>
+<td><code>/posts?published=1</code></td>
+<td align="right">10</td>
+<td align="right">67.27 / 76.73 / 84.65 / 145 / 0.0%</td>
+<td align="right">5.66 / 58.51 / 367.27 / 254 / 0.0%</td>
+<td align="right">3.75 / 56.01 / 134.31 / 637 / 0.0%</td>
+<td align="right">3.07 / 39.39 / 86.86 / 819 / 0.0%</td>
+<td align="right">3.42 / 58.23 / 87.89 / 700 / 0.0%</td>
+</tr>
+<tr>
+<td><code>/posts?sortBy=title&amp;direction=asc</code></td>
+<td align="right">1</td>
+<td align="right">22.05 / 24.27 / 31.13 / 45 / 0.0%</td>
+<td align="right">15.44 / 23.99 / 33.25 / 59 / 0.0%</td>
+<td align="right">2.56 / 3.79 / 4.70 / 373 / 0.0%</td>
+<td align="right">8.73 / 10.79 / 11.79 / 111 / 0.0%</td>
+<td align="right">1.97 / 2.89 / 4.42 / 482 / 0.0%</td>
+</tr>
+<tr>
+<td><code>/posts?sortBy=title&amp;direction=asc</code></td>
+<td align="right">10</td>
+<td align="right">55.73 / 63.09 / 75.36 / 176 / 0.0%</td>
+<td align="right">101.63 / 284.54 / 303.10 / 80 / 0.0%</td>
+<td align="right">4.24 / 56.14 / 182.63 / 618 / 0.0%</td>
+<td align="right">99.92 / 106.67 / 112.98 / 103 / 0.0%</td>
+<td align="right">4.27 / 109.85 / 192.88 / 490 / 0.0%</td>
+</tr>
+<tr>
+<td>Deep page</td>
+<td align="right">1</td>
+<td align="right">32.89 / 35.50 / 37.90 / 30 / 0.0%</td>
+<td align="right">3.90 / 5.30 / 6.23 / 244 / 0.0%</td>
+<td align="right">2.83 / 3.97 / 5.85 / 341 / 0.0%</td>
+<td align="right">2.26 / 3.17 / 4.28 / 421 / 0.0%</td>
+<td align="right">2.02 / 3.04 / 3.84 / 470 / 0.0%</td>
+</tr>
+<tr>
+<td>Deep page</td>
+<td align="right">10</td>
+<td align="right">88.40 / 114.14 / 117.77 / 107 / 0.0%</td>
+<td align="right">8.01 / 83.92 / 133.16 / 503 / 0.0%</td>
+<td align="right">4.49 / 57.59 / 109.26 / 633 / 0.0%</td>
+<td align="right">3.39 / 39.87 / 109.27 / 715 / 0.0%</td>
+<td align="right">3.34 / 57.98 / 86.82 / 675 / 0.0%</td>
+</tr>
+<tr>
+<td><code>/api/posts</code> (Bearer)</td>
+<td align="right">1</td>
+<td align="right">27.01 / 32.41 / 46.19 / 36 / 0.0%</td>
+<td align="right">1.73 / 3.54 / 4.45 / 486 / 0.0%</td>
+<td align="right">1.46 / 2.33 / 3.19 / 620 / 0.0%</td>
+<td align="right">0.79 / 1.11 / 3.46 / 1,101 / 0.0%</td>
+<td align="right">0.70 / 1.01 / 1.67 / 1,271 / 0.0%</td>
+</tr>
+<tr>
+<td><code>/api/posts</code> (Bearer)</td>
+<td align="right">10</td>
+<td align="right">63.40 / 88.62 / 96.36 / 138 / 0.0%</td>
+<td align="right">3.75 / 6.02 / 9.61 / 2,433 / 0.0%</td>
+<td align="right">4.14 / 8.09 / 10.66 / 2,135 / 0.0%</td>
+<td align="right">2.11 / 3.90 / 4.19 / 4,418 / 0.0%</td>
+<td align="right">1.46 / 3.03 / 3.47 / 6,065 / 0.0%</td>
+</tr>
+<tr>
+<td>Managed image</td>
+<td align="right">1</td>
+<td align="right">0.10 / 0.29 / 0.59 / 5,933 / 0.0%</td>
+<td align="right">1.18 / 2.23 / 2.82 / 676 / 0.0%</td>
+<td align="right">1.05 / 2.00 / 3.04 / 746 / 0.0%</td>
+<td align="right">48.00 / 52.32 / 55.55 / 20 / 0.0%</td>
+<td align="right">47.85 / 51.60 / 52.27 / 21 / 0.0%</td>
+</tr>
+<tr>
+<td>Managed image</td>
+<td align="right">10</td>
+<td align="right">0.58 / 1.14 / 1.19 / 14,808 / 0.0%</td>
+<td align="right">2.05 / 55.17 / 108.36 / 831 / 0.0%</td>
+<td align="right">2.15 / 55.78 / 190.98 / 497 / 0.0%</td>
+<td align="right">44.39 / 63.19 / 242.94 / 178 / 0.0%</td>
+<td align="right">44.38 / 55.17 / 90.32 / 204 / 0.0%</td>
+</tr>
+</tbody></table>
+<h3>Selected routes at 100,000 posts (concurrency 10)</h3>
+<table>
+<thead>
+<tr>
+<th>Request</th>
+<th align="right">PHP</th>
+<th align="right">Go before</th>
+<th align="right">Go after</th>
+<th align="right">Rust before</th>
+<th align="right">Rust after</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>/posts?search=post+0000</code></td>
+<td align="right">290.53 / 345.75 / 383.83 / 33 / 0.0%</td>
+<td align="right">1,511.15 / 1,763.45 / 1,840.60 / 7 / 0.0%</td>
+<td align="right">1,082.56 / 1,215.45 / 1,241.23 / 9 / 0.0%</td>
+<td align="right">254.02 / 294.71 / 327.87 / 39 / 0.0%</td>
+<td align="right">126.66 / 147.55 / 173.50 / 74 / 0.0%</td>
+</tr>
+<tr>
+<td><code>/posts?published=1</code></td>
+<td align="right">418.11 / 528.50 / 548.65 / 22 / 0.0%</td>
+<td align="right">14.37 / 74.37 / 171.07 / 350 / 0.0%</td>
+<td align="right">13.21 / 73.40 / 149.17 / 350 / 0.0%</td>
+<td align="right">6.07 / 60.67 / 119.25 / 455 / 0.0%</td>
+<td align="right">5.33 / 85.95 / 90.54 / 516 / 0.0%</td>
+</tr>
+<tr>
+<td><code>/posts?sortBy=title&amp;direction=asc</code></td>
+<td align="right">307.31 / 372.09 / 382.89 / 32 / 0.0%</td>
+<td align="right">671.30 / 691.82 / 715.59 / 15 / 0.0%</td>
+<td align="right">14.21 / 73.73 / 167.94 / 348 / 0.0%</td>
+<td align="right">935.70 / 1,073.38 / 1,078.64 / 10 / 0.0%</td>
+<td align="right">5.89 / 65.12 / 92.82 / 565 / 0.0%</td>
+</tr>
+<tr>
+<td>Deep page</td>
+<td align="right">613.97 / 823.14 / 907.24 / 15 / 0.0%</td>
+<td align="right">28.08 / 63.53 / 90.34 / 271 / 0.0%</td>
+<td align="right">24.13 / 69.55 / 120.89 / 299 / 0.0%</td>
+<td align="right">9.16 / 60.93 / 118.24 / 497 / 0.0%</td>
+<td align="right">8.55 / 42.21 / 92.13 / 501 / 0.0%</td>
+</tr>
+</tbody></table>
+<h3>Serial writes at 100 posts</h3>
+<table>
+<thead>
+<tr>
+<th>Write</th>
+<th align="right">PHP</th>
+<th align="right">Go before</th>
+<th align="right">Go after</th>
+<th align="right">Rust before</th>
+<th align="right">Rust after</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>create-with-upload</code></td>
+<td align="right">10.96 / 45.08 / 45.08 / 73 / 0.0%</td>
+<td align="right">3.59 / 5.17 / 5.17 / 257 / 0.0%</td>
+<td align="right">4.41 / 5.30 / 5.30 / 235 / 0.0%</td>
+<td align="right">3.71 / 7.95 / 7.95 / 228 / 0.0%</td>
+<td align="right">3.69 / 11.29 / 11.29 / 235 / 0.0%</td>
+</tr>
+<tr>
+<td><code>update</code></td>
+<td align="right">9.96 / 11.31 / 11.31 / 98 / 0.0%</td>
+<td align="right">1.60 / 2.40 / 2.40 / 592 / 0.0%</td>
+<td align="right">2.39 / 3.49 / 3.49 / 423 / 0.0%</td>
+<td align="right">1.85 / 3.13 / 3.13 / 526 / 0.0%</td>
+<td align="right">2.15 / 3.19 / 3.19 / 462 / 0.0%</td>
+</tr>
+<tr>
+<td><code>feature</code></td>
+<td align="right">9.04 / 10.69 / 10.69 / 110 / 0.0%</td>
+<td align="right">2.09 / 2.75 / 2.75 / 489 / 0.0%</td>
+<td align="right">2.47 / 5.28 / 5.28 / 352 / 0.0%</td>
+<td align="right">1.85 / 2.89 / 2.89 / 505 / 0.0%</td>
+<td align="right">2.01 / 3.89 / 3.89 / 457 / 0.0%</td>
+</tr>
+</tbody></table>
+<h3>Browser and transfer sizes at 100 posts</h3>
+<table>
+<thead>
+<tr>
+<th>App</th>
+<th align="right">HTML bytes</th>
+<th align="right">Local JS bytes</th>
+<th align="right">Local CSS bytes</th>
+<th align="right">Cold TTFB ms</th>
+<th align="right">Cold load ms</th>
+<th align="right">Warm TTFB ms</th>
+<th align="right">Warm load ms</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>PHP</td>
+<td align="right">78,406</td>
+<td align="right">1</td>
+<td align="right">35,476</td>
+<td align="right">15.20</td>
+<td align="right">349.10</td>
+<td align="right">14.90</td>
+<td align="right">31.80</td>
+</tr>
+<tr>
+<td>Go before</td>
+<td align="right">20,628</td>
+<td align="right">254,491</td>
+<td align="right">38,945</td>
+<td align="right">4.10</td>
+<td align="right">46.80</td>
+<td align="right">6.10</td>
+<td align="right">26.30</td>
+</tr>
+<tr>
+<td>Go after</td>
+<td align="right">20,627</td>
+<td align="right">1,240</td>
+<td align="right">13,810</td>
+<td align="right">3.90</td>
+<td align="right">41.80</td>
+<td align="right">5.50</td>
+<td align="right">17.70</td>
+</tr>
+<tr>
+<td>Rust before</td>
+<td align="right">19,819</td>
+<td align="right">253,286</td>
+<td align="right">38,542</td>
+<td align="right">3.40</td>
+<td align="right">133.50</td>
+<td align="right">5.40</td>
+<td align="right">26.00</td>
+</tr>
+<tr>
+<td>Rust after</td>
+<td align="right">19,824</td>
+<td align="right">1,240</td>
+<td align="right">13,447</td>
+<td align="right">3.10</td>
+<td align="right">119.00</td>
+<td align="right">3.60</td>
+<td align="right">14.90</td>
+</tr>
+</tbody></table>
+]]></content:encoded>
+            <author>contact@mrpunyapal.dev (Punyapal Shah)</author>
+            <category>Laravel</category>
+            <category>Performance</category>
+            <category>Laravel</category>
+            <category>PHP</category>
+            <category>Go</category>
+            <category>Rust</category>
+            <category>Octane</category>
+            <category>Benchmarks</category>
+        </item>
         <item>
             <title><![CDATA[Fixing Slow and Failing Laravel Pest Parallel Tests on Windows]]></title>
             <link>https://mrpunyapal.dev/blog/laravel-pest-parallel-testing-windows-postgresql</link>
